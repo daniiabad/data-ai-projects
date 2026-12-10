@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "38e26c77489058259d4313fbd2d29b79",
+        "question": [
+          "Top 10 defect types found in line last month (Pareto)."
+        ]
+      },
+      {
+        "id": "40b0f31b54f95204a1ca80a4db1c44a5",
+        "question": [
+          "Which model has the highest defects per unit?"
+        ]
+      },
+      {
+        "id": "5677ad321a2355faa7e9ffe3da83bb63",
+        "question": [
+          "How did Model C quality evolve week by week after its launch?"
+        ]
+      },
+      {
+        "id": "8ead3f7448f550eda5d31a2b056bba96",
+        "question": [
+          "Compare the three shifts on defects per unit and critical defects."
+        ]
+      },
+      {
+        "id": "9ba53f926d9a5689961e2bd607cbcbd9",
+        "question": [
+          "What were the defects per unit and first-pass yield each month?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "workspace.acme_quality.gold_defects"
+      },
+      {
+        "identifier": "workspace.acme_quality.gold_vehicle_quality"
+      }
+    ],
+    "metric_views": [
+      {
+        "identifier": "workspace.acme_quality.quality_metrics"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "c47aa8f8be875d05a060d34d6f96562e",
+        "content": [
+          "- You answer questions about end-of-line quality at the Acme Motors assembly plant (Plant A). All data is synthetic.\n- Every vehicle follows the route `END_OF_LINE` → `FINAL_INSPECTION` → `ROAD_TEST`; about 6% are also sampled by the `CUSTOMER_AUDIT`.\n- **In-line defects** are those found at `END_OF_LINE` or `FINAL_INSPECTION` (`gold_defects.is_inline = true`). Road-test and audit defects are reported separately.\n- **Defects per unit (DPU)** = in-line defects / vehicles inspected. **First-pass yield (FPY)** = share of inspected vehicles with zero in-line defects. **Audit defects per unit** measures what escapes the line.\n- Always compute KPIs with `MEASURE()` on `quality_metrics`. Never average daily ratios: aggregate numerator and denominator over the requested period.\n- The default date is the **inspection date** (`Inspection Date`, the day the vehicle passed final inspection). For defect lists use `gold_defects.detection_date`.\n- **Pilot builds** (`Pilot Build = true`) are pre-production vehicles of a new model. Exclude them from KPIs unless the user asks for them, and say so in the answer. This also applies to counts on the gold tables: add `is_pilot_build = false`. Count vehicles on `gold_vehicle_quality` (one row per vehicle), not with `COUNT(DISTINCT vin)` on `gold_defects`.\n- Severity is `Minor`, `Major` or `Critical`. Defect status is `Repaired`, `Accepted` (shipped as is, within tolerance) or `Open`.\n- Shifts are `Morning`, `Afternoon` and `Night`. Models are `Model A` … `Model D`; `Model C` was launched on 2025-03-03.\n- Every relative time (\"last week\", \"last month\", \"N days ago\", \"older than\", \"recent\") is measured from the latest date in the data (`MAX(inspection_date)`, or `MAX(detection_date)` for defects), never from `CURRENT_DATE`: the data is a simulated production calendar.\n- There are no people in the data. Repairs are attributed to rework bays (`BAY-1` … `BAY-5`) only."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "0880773cf9e05366b721a8bc1f7c6c11",
+        "question": [
+          "Compare the three shifts on defects per unit and critical defects."
+        ],
+        "sql": [
+          "SELECT `Shift`,\n       ROUND(MEASURE(`Defects per Unit`), 2) AS dpu,\n       ROUND(MEASURE(`Critical Defects per 100 Units`), 2) AS critical_per_100\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY dpu DESC;"
+        ]
+      },
+      {
+        "id": "2d6579e15fd45c9abb3e300b76707bfa",
+        "question": [
+          "How many defects are still open, by severity and checkpoint?"
+        ],
+        "sql": [
+          "SELECT severity, detected_at, COUNT(*) AS open_defects\nFROM workspace.acme_quality.gold_defects\nWHERE is_open\nGROUP BY severity, detected_at\nORDER BY CASE severity WHEN 'Critical' THEN 1 WHEN 'Major' THEN 2 ELSE 3 END, open_defects DESC;"
+        ]
+      },
+      {
+        "id": "649b54cf89ca5eb9af92e937f48223a1",
+        "question": [
+          "Which defect types take the longest to repair, on average?"
+        ],
+        "sql": [
+          "SELECT zone, defect_type, COUNT(*) AS repairs, ROUND(AVG(repair_minutes), 1) AS avg_repair_minutes\nFROM workspace.acme_quality.gold_defects\nWHERE is_repaired\nGROUP BY zone, defect_type\nHAVING COUNT(*) >= 50\nORDER BY avg_repair_minutes DESC\nLIMIT 10;"
+        ]
+      },
+      {
+        "id": "6a9eff7d3ed258a995e1b60ff2928b50",
+        "question": [
+          "What were the defects per unit and first-pass yield each month?"
+        ],
+        "sql": [
+          "SELECT `Inspection Month`,\n       MEASURE(`Vehicles Inspected`) AS vehicles,\n       ROUND(MEASURE(`Defects per Unit`), 2) AS dpu,\n       ROUND(100 * MEASURE(`First-Pass Yield`), 1) AS fpy_pct\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY `Inspection Month`;"
+        ]
+      },
+      {
+        "id": "70245f841371545b986b6f284e103c3d",
+        "question": [
+          "How much worse are pilot builds than regular production for Model C?"
+        ],
+        "sql": [
+          "SELECT `Pilot Build`,\n       MEASURE(`Vehicles Inspected`) AS vehicles,\n       ROUND(MEASURE(`Defects per Unit`), 2) AS dpu,\n       ROUND(100 * MEASURE(`First-Pass Yield`), 1) AS fpy_pct\nFROM workspace.acme_quality.quality_metrics\nWHERE `Model` = 'Model C'\nGROUP BY ALL;"
+        ]
+      },
+      {
+        "id": "7a9b9d80afd1514386328d103150e5aa",
+        "question": [
+          "Was there any day with an unusual spike in paint defects?"
+        ],
+        "sql": [
+          "WITH daily AS (\n  SELECT detection_date, COUNT_IF(zone = 'Paint') AS paint_defects\n  FROM workspace.acme_quality.gold_defects\n  WHERE is_inline AND NOT is_pilot_build\n  GROUP BY detection_date\n)\nSELECT detection_date, paint_defects,\n       ROUND(paint_defects / AVG(paint_defects) OVER (), 2) AS ratio_to_average\nFROM daily\nORDER BY ratio_to_average DESC\nLIMIT 10;"
+        ]
+      },
+      {
+        "id": "7bddda2a4af35652a34bd532d2e94561",
+        "question": [
+          "Which model has the highest defects per unit?"
+        ],
+        "sql": [
+          "SELECT `Model`, ROUND(MEASURE(`Defects per Unit`), 2) AS dpu, MEASURE(`Vehicles Inspected`) AS vehicles\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY dpu DESC;"
+        ]
+      },
+      {
+        "id": "9a6f35368ec7575a85c375d667a5b851",
+        "question": [
+          "What are the audit defects per unit by month, and how does it compare with the in-line DPU?"
+        ],
+        "sql": [
+          "SELECT `Inspection Month`,\n       MEASURE(`Vehicles Audited`) AS audited,\n       ROUND(MEASURE(`Audit Defects per Unit`), 2) AS audit_dpu,\n       ROUND(MEASURE(`Defects per Unit`), 2) AS inline_dpu\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY `Inspection Month`;"
+        ]
+      },
+      {
+        "id": "a09b954a540e5913a606fc2c90821194",
+        "question": [
+          "How many vehicles had at least one critical in-line defect?"
+        ],
+        "sql": [
+          "SELECT COUNT_IF(critical_defects > 0) AS vehicles_with_critical_defect,\n       ROUND(100.0 * COUNT_IF(critical_defects > 0) / COUNT(*), 1) AS pct_of_inspected\nFROM workspace.acme_quality.gold_vehicle_quality\nWHERE is_inspected AND NOT is_pilot_build;"
+        ]
+      },
+      {
+        "id": "a374cf2962ce57d48addbf6e9abf8904",
+        "question": [
+          "Top 10 defect types found in line last month (Pareto)."
+        ],
+        "sql": [
+          "WITH last_month AS (SELECT date_trunc('MONTH', MAX(detection_date)) AS m FROM workspace.acme_quality.gold_defects)\nSELECT zone, defect_type, COUNT(*) AS defects,\n       ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_total\nFROM workspace.acme_quality.gold_defects, last_month\nWHERE is_inline AND NOT is_pilot_build AND date_trunc('MONTH', detection_date) = last_month.m\nGROUP BY zone, defect_type\nORDER BY defects DESC\nLIMIT 10;"
+        ]
+      },
+      {
+        "id": "c50939528b1d50838b59b39be92895a8",
+        "question": [
+          "How did Model C quality evolve week by week after its launch?"
+        ],
+        "sql": [
+          "SELECT `Inspection Week`,\n       ROUND(MEASURE(`Defects per Unit`), 2) AS dpu,\n       ROUND(100 * MEASURE(`First-Pass Yield`), 1) AS fpy_pct\nFROM workspace.acme_quality.quality_metrics\nWHERE `Model` = 'Model C' AND `Pilot Build` = false\nGROUP BY ALL\nORDER BY `Inspection Week`;"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3089 @@
+{
+  "datasets": [
+    {
+      "name": "ds_vehicles",
+      "displayName": "Vehicles (one row per inspected vehicle)",
+      "queryLines": [
+        "SELECT vin, model, body_style, color, shift, is_pilot_build, inspection_date,\n",
+        "       CASE WHEN is_pilot_build THEN 'Pilot' ELSE 'Series' END AS build_type,\n",
+        "       CASE WHEN is_inspected THEN 1 ELSE 0 END AS inspected_flag,\n",
+        "       CASE WHEN is_inspected AND inline_defects = 0 THEN 1 ELSE 0 END AS fpy_flag,\n",
+        "       CASE WHEN is_inspected THEN inline_defects ELSE 0 END AS inline_defects_insp,\n",
+        "       CASE WHEN is_inspected THEN critical_defects ELSE 0 END AS critical_defects_insp,\n",
+        "       open_defects,\n",
+        "       CASE WHEN is_road_tested THEN 1 ELSE 0 END AS road_tested_flag, road_test_defects,\n",
+        "       CASE WHEN is_audited THEN 1 ELSE 0 END AS audited_flag, audit_defects\n",
+        "FROM gold_vehicle_quality\n",
+        "WHERE inspection_date IS NOT NULL"
+      ],
+      "columns": [
+        {
+          "displayName": "Vehicles Inspected",
+          "description": "Vehicles that passed final inspection",
+          "expression": "SUM(`inspected_flag`)"
+        },
+        {
+          "displayName": "Defects per Unit",
+          "description": "In-line defects / vehicles inspected",
+          "expression": "SUM(`inline_defects_insp`) * 1.0 / SUM(`inspected_flag`)"
+        },
+        {
+          "displayName": "First-Pass Yield",
+          "description": "Share of vehicles with zero in-line defects",
+          "expression": "SUM(`fpy_flag`) * 1.0 / SUM(`inspected_flag`)"
+        },
+        {
+          "displayName": "Critical per 100",
+          "description": "Critical in-line defects per 100 vehicles",
+          "expression": "SUM(`critical_defects_insp`) * 100.0 / SUM(`inspected_flag`)"
+        },
+        {
+          "displayName": "Open Defects",
+          "description": "Defects not yet repaired or accepted",
+          "expression": "SUM(`open_defects`)"
+        },
+        {
+          "displayName": "Road Test DPU",
+          "description": "Road-test defects / vehicles road-tested",
+          "expression": "SUM(`road_test_defects`) * 1.0 / SUM(`road_tested_flag`)"
+        },
+        {
+          "displayName": "Audit DPU",
+          "description": "Customer-audit defects / vehicles audited",
+          "expression": "SUM(`audit_defects`) * 1.0 / SUM(`audited_flag`)"
+        },
+        {
+          "displayName": "Vehicles Audited",
+          "description": "Vehicles sampled by the customer audit",
+          "expression": "SUM(`audited_flag`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_defects",
+      "displayName": "Defects (one row per defect)",
+      "queryLines": [
+        "SELECT defect_id, model, shift, is_pilot_build, detection_date, hour(detected_ts) AS detection_hour,\n",
+        "       zone, defect_type, severity, origin, detected_at AS checkpoint, status, repair_bay, repair_outcome, repair_minutes,\n",
+        "       CASE WHEN is_inline THEN 'In-line' ELSE 'Escaped' END AS stage,\n",
+        "       CASE WHEN status = 'Repaired' THEN 1 ELSE 0 END AS repaired_flag,\n",
+        "       CASE WHEN status = 'Accepted' THEN 1 ELSE 0 END AS accepted_flag,\n",
+        "       CASE WHEN is_open THEN 1 ELSE 0 END AS open_flag,\n",
+        "       CASE WHEN severity = 'Critical' THEN 1 ELSE 0 END AS critical_flag,\n",
+        "       CASE WHEN NOT is_open THEN NULL\n",
+        "            WHEN DATEDIFF(MAX(detection_date) OVER (), detection_date) <= 7 THEN '1. 0-7 days'\n",
+        "            WHEN DATEDIFF(MAX(detection_date) OVER (), detection_date) <= 30 THEN '2. 8-30 days'\n",
+        "            WHEN DATEDIFF(MAX(detection_date) OVER (), detection_date) <= 90 THEN '3. 31-90 days'\n",
+        "            ELSE '4. >90 days' END AS open_age\n",
+        "FROM gold_defects"
+      ],
+      "columns": [
+        {
+          "displayName": "Defects",
+          "description": "Number of defects",
+          "expression": "COUNT(`defect_id`)"
+        },
+        {
+          "displayName": "Avg Repair Minutes",
+          "description": "Average rework time",
+          "expression": "AVG(`repair_minutes`)"
+        },
+        {
+          "displayName": "Repaired",
+          "description": "Defects repaired",
+          "expression": "SUM(`repaired_flag`)"
+        },
+        {
+          "displayName": "Accepted",
+          "description": "Defects shipped as is, within tolerance",
+          "expression": "SUM(`accepted_flag`)"
+        },
+        {
+          "displayName": "Open",
+          "description": "Defects still open",
+          "expression": "SUM(`open_flag`)"
+        },
+        {
+          "displayName": "Repair Rate",
+          "description": "Repaired / all defects",
+          "expression": "SUM(`repaired_flag`) * 1.0 / COUNT(`defect_id`)"
+        },
+        {
+          "displayName": "Critical Share",
+          "description": "Critical / all defects",
+          "expression": "SUM(`critical_flag`) * 1.0 / COUNT(`defect_id`)"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Quality overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Plant A \u2014 End-of-line quality\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Defects per unit, first-pass yield and where defects come from. Pilot builds can be excluded with the filter.  \n",
+                "*Acme Motors \u2014 all data is synthetic and generated for demonstration.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "k-insp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Vehicles Inspected)",
+                      "expression": "MEASURE(`Vehicles Inspected`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Vehicles Inspected)",
+                  "displayName": "Vehicles inspected",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Vehicles inspected",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k-dpu",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Defects per Unit)",
+                  "displayName": "Defects per unit",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Defects per unit",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k-fpy",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(First-Pass Yield)",
+                      "expression": "MEASURE(`First-Pass Yield`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(First-Pass Yield)",
+                  "displayName": "First-pass yield",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "First-pass yield",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k-open",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Open Defects)",
+                      "expression": "MEASURE(`Open Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Open Defects)",
+                  "displayName": "Open defects",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Open defects",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "c-dpu-model",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(inspection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `inspection_date`)"
+                    },
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    },
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(inspection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Inspection week"
+                },
+                "y": {
+                  "fieldName": "measure(Defects per Unit)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects per unit",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "model",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Model"
+                }
+              },
+              "frame": {
+                "title": "Weekly defects per unit by model",
+                "showTitle": true
+              },
+              "annotations": [
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": {
+                      "dataValue": "2025-03-03T00:00:00.000",
+                      "dataType": "DATETIME"
+                    },
+                    "label": {
+                      "value": "Model C launch"
+                    },
+                    "color": {
+                      "value": "#E4572E"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c-zone",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "y": {
+                  "fieldName": "zone",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Paint",
+                        "Body",
+                        "Trim",
+                        "Electrical",
+                        "Interior",
+                        "Chassis",
+                        "Powertrain",
+                        "Glass"
+                      ]
+                    }
+                  },
+                  "displayName": "Zone"
+                }
+              },
+              "frame": {
+                "title": "Defects by zone",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "t-shift",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "shift",
+                      "expression": "`shift`"
+                    },
+                    {
+                      "name": "measure(Vehicles Inspected)",
+                      "expression": "MEASURE(`Vehicles Inspected`)"
+                    },
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    },
+                    {
+                      "name": "measure(First-Pass Yield)",
+                      "expression": "MEASURE(`First-Pass Yield`)"
+                    },
+                    {
+                      "name": "measure(Critical per 100)",
+                      "expression": "MEASURE(`Critical per 100`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "shift",
+                    "displayName": "Shift"
+                  },
+                  {
+                    "fieldName": "measure(Vehicles Inspected)",
+                    "displayName": "Vehicles",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Defects per Unit)",
+                    "displayName": "DPU",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(First-Pass Yield)",
+                    "displayName": "First-pass yield",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Critical per 100)",
+                    "displayName": "Critical / 100",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "KPIs by shift",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c-checkpoint",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "checkpoint",
+                      "expression": "`checkpoint`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "checkpoint",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "END_OF_LINE",
+                        "FINAL_INSPECTION",
+                        "ROAD_TEST",
+                        "CUSTOMER_AUDIT"
+                      ]
+                    }
+                  },
+                  "displayName": "Checkpoint"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "severity",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Critical",
+                        "color": "#B3261E"
+                      },
+                      {
+                        "value": "Major",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Minor",
+                        "color": "#1C9A8A"
+                      }
+                    ]
+                  },
+                  "displayName": "Severity"
+                }
+              },
+              "frame": {
+                "title": "Defects by checkpoint and severity",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 11,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c-paint",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(detection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `detection_date`)"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(detection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Detection week"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "zone",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Zone"
+                }
+              },
+              "frame": {
+                "title": "Weekly defects by zone",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "t-pareto",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "defect_type",
+                      "expression": "`defect_type`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "measure(Avg Repair Minutes)",
+                      "expression": "MEASURE(`Avg Repair Minutes`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "zone",
+                    "displayName": "Zone"
+                  },
+                  {
+                    "fieldName": "defect_type",
+                    "displayName": "Defect type"
+                  },
+                  {
+                    "fieldName": "measure(Defects)",
+                    "displayName": "Defects",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Avg Repair Minutes)",
+                    "displayName": "Avg repair (min)",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Defect Pareto \u2014 top defect types",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "launch",
+      "displayName": "Model launch",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "ml-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Model launch\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "How a new model ramps up: Model C started on 2025-03-03 with pilot builds and converged towards the rest of the range.  \n",
+                "*Acme Motors \u2014 all data is synthetic and generated for demonstration.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Vehicles Inspected)",
+                      "expression": "MEASURE(`Vehicles Inspected`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`model` = 'Model C'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Vehicles Inspected)",
+                  "displayName": "Model C vehicles",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Model C vehicles",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`model` = 'Model C'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Defects per Unit)",
+                  "displayName": "Model C DPU",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Model C DPU",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(First-Pass Yield)",
+                      "expression": "MEASURE(`First-Pass Yield`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`model` = 'Model C'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(First-Pass Yield)",
+                  "displayName": "Model C first-pass yield",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Model C first-pass yield",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-fpy",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(inspection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `inspection_date`)"
+                    },
+                    {
+                      "name": "measure(First-Pass Yield)",
+                      "expression": "MEASURE(`First-Pass Yield`)"
+                    },
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(inspection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Inspection week"
+                },
+                "y": {
+                  "fieldName": "measure(First-Pass Yield)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "First-pass yield",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "model",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Model"
+                }
+              },
+              "frame": {
+                "title": "Weekly first-pass yield by model",
+                "showTitle": true
+              },
+              "annotations": [
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": {
+                      "dataValue": "2025-03-03T00:00:00.000",
+                      "dataType": "DATETIME"
+                    },
+                    "label": {
+                      "value": "Model C launch"
+                    },
+                    "color": {
+                      "value": "#E4572E"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-pilot",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    },
+                    {
+                      "name": "build_type",
+                      "expression": "`build_type`"
+                    },
+                    {
+                      "name": "measure(Vehicles Inspected)",
+                      "expression": "MEASURE(`Vehicles Inspected`)"
+                    },
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    },
+                    {
+                      "name": "measure(First-Pass Yield)",
+                      "expression": "MEASURE(`First-Pass Yield`)"
+                    },
+                    {
+                      "name": "measure(Critical per 100)",
+                      "expression": "MEASURE(`Critical per 100`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "model",
+                    "displayName": "Model"
+                  },
+                  {
+                    "fieldName": "build_type",
+                    "displayName": "Build"
+                  },
+                  {
+                    "fieldName": "measure(Vehicles Inspected)",
+                    "displayName": "Vehicles",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Defects per Unit)",
+                    "displayName": "DPU",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(First-Pass Yield)",
+                    "displayName": "First-pass yield",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Critical per 100)",
+                    "displayName": "Critical / 100",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Pilot vs series builds",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-body",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "body_style",
+                      "expression": "`body_style`"
+                    },
+                    {
+                      "name": "measure(Defects per Unit)",
+                      "expression": "MEASURE(`Defects per Unit`)"
+                    },
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "body_style",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Body style"
+                },
+                "y": {
+                  "fieldName": "measure(Defects per Unit)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects per unit",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "model",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Model"
+                }
+              },
+              "frame": {
+                "title": "Defects per unit by body style and model",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "analysis",
+      "displayName": "Defect analysis",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "da-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Defect analysis\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "da-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Where defects come from: zone, origin (line, supplier, logistics, design), severity and time of day.  \n",
+                "*Acme Motors \u2014 all data is synthetic and generated for demonstration.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "da-heat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "origin",
+                      "expression": "`origin`"
+                    },
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "origin",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Origin"
+                },
+                "y": {
+                  "fieldName": "zone",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Zone"
+                },
+                "color": {
+                  "fieldName": "measure(Defects)",
+                  "displayName": "Defects",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "start": "#E8EEF8",
+                      "end": "#14275C"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Defects by zone and origin",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "da-sev",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "zone",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Zone"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "severity",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Critical",
+                        "color": "#B3261E"
+                      },
+                      {
+                        "value": "Major",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Minor",
+                        "color": "#1C9A8A"
+                      }
+                    ]
+                  },
+                  "displayName": "Severity"
+                }
+              },
+              "frame": {
+                "title": "Severity mix by zone",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "da-origin",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(detection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `detection_date`)"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "origin",
+                      "expression": "`origin`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(detection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Detection week"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "origin",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Origin"
+                }
+              },
+              "frame": {
+                "title": "Weekly defects by origin",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "da-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "detection_hour",
+                      "expression": "`detection_hour`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "detection_hour",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Hour of day"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                }
+              },
+              "frame": {
+                "title": "Defects by hour of detection",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "da-types",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "defect_type",
+                      "expression": "`defect_type`"
+                    },
+                    {
+                      "name": "origin",
+                      "expression": "`origin`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "measure(Critical Share)",
+                      "expression": "MEASURE(`Critical Share`)"
+                    },
+                    {
+                      "name": "measure(Avg Repair Minutes)",
+                      "expression": "MEASURE(`Avg Repair Minutes`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "zone",
+                    "displayName": "Zone"
+                  },
+                  {
+                    "fieldName": "defect_type",
+                    "displayName": "Defect type"
+                  },
+                  {
+                    "fieldName": "origin",
+                    "displayName": "Origin"
+                  },
+                  {
+                    "fieldName": "measure(Defects)",
+                    "displayName": "Defects",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Critical Share)",
+                    "displayName": "Critical share",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Avg Repair Minutes)",
+                    "displayName": "Avg repair (min)",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Defect types \u2014 volume, criticality and repair effort",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "escapes",
+      "displayName": "Escapes",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "es-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Escapes\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "es-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Defects the line did not catch: found at the road test or by the customer audit (about 6% of vehicles are audited).  \n",
+                "*Acme Motors \u2014 all data is synthetic and generated for demonstration.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "es-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Road Test DPU)",
+                      "expression": "MEASURE(`Road Test DPU`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Road Test DPU)",
+                  "displayName": "Road-test DPU",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Road-test DPU",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "es-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Audit DPU)",
+                      "expression": "MEASURE(`Audit DPU`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Audit DPU)",
+                  "displayName": "Audit DPU",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Audit DPU",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "es-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Vehicles Audited)",
+                      "expression": "MEASURE(`Vehicles Audited`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Vehicles Audited)",
+                  "displayName": "Vehicles audited",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Vehicles audited",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "es-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(inspection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `inspection_date`)"
+                    },
+                    {
+                      "name": "measure(Road Test DPU)",
+                      "expression": "MEASURE(`Road Test DPU`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(inspection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Inspection week"
+                },
+                "y": {
+                  "fieldName": "measure(Road Test DPU)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Road-test DPU",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Weekly road-test and audit DPU",
+                "showTitle": true
+              },
+              "annotations": [
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": {
+                      "dataValue": "2025-03-03T00:00:00.000",
+                      "dataType": "DATETIME"
+                    },
+                    "label": {
+                      "value": "Model C launch"
+                    },
+                    "color": {
+                      "value": "#E4572E"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "es-model",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    },
+                    {
+                      "name": "measure(Audit DPU)",
+                      "expression": "MEASURE(`Audit DPU`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "model",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Model"
+                },
+                "y": {
+                  "fieldName": "measure(Audit DPU)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Audit DPU",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Audit DPU by model",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "es-zone",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "checkpoint",
+                      "expression": "`checkpoint`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`stage` = 'Escaped'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "zone",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Zone"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "checkpoint",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Checkpoint"
+                }
+              },
+              "frame": {
+                "title": "Escaped defects by zone and checkpoint",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "es-types",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "checkpoint",
+                      "expression": "`checkpoint`"
+                    },
+                    {
+                      "name": "zone",
+                      "expression": "`zone`"
+                    },
+                    {
+                      "name": "defect_type",
+                      "expression": "`defect_type`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "measure(Critical Share)",
+                      "expression": "MEASURE(`Critical Share`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Defects`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`stage` = 'Escaped'"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "checkpoint",
+                    "displayName": "Found at"
+                  },
+                  {
+                    "fieldName": "zone",
+                    "displayName": "Zone"
+                  },
+                  {
+                    "fieldName": "defect_type",
+                    "displayName": "Defect type"
+                  },
+                  {
+                    "fieldName": "measure(Defects)",
+                    "displayName": "Defects",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Critical Share)",
+                    "displayName": "Critical share",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Most frequent escaped defect types",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "rework",
+      "displayName": "Repair & rework",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "rw-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Repair & rework\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "What happens after detection: repaired, accepted within tolerance or still open \u2014 and how long rework takes.  \n",
+                "*Acme Motors \u2014 all data is synthetic and generated for demonstration.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Repaired)",
+                      "expression": "MEASURE(`Repaired`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Repaired)",
+                  "displayName": "Repaired",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Repaired",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Accepted)",
+                      "expression": "MEASURE(`Accepted`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Accepted)",
+                  "displayName": "Accepted as is",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Accepted as is",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Open)",
+                      "expression": "MEASURE(`Open`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Open)",
+                  "displayName": "Still open",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Still open",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-k4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Avg Repair Minutes)",
+                      "expression": "MEASURE(`Avg Repair Minutes`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Repair Minutes)",
+                  "displayName": "Avg repair time (min)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Avg repair time (min)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-minutes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "defect_type",
+                      "expression": "`defect_type`"
+                    },
+                    {
+                      "name": "measure(Avg Repair Minutes)",
+                      "expression": "MEASURE(`Avg Repair Minutes`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Avg Repair Minutes)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Avg repair minutes",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "defect_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Defect type"
+                }
+              },
+              "frame": {
+                "title": "Average repair minutes by defect type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-age",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "open_age",
+                      "expression": "`open_age`"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`open_flag` = 1"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "open_age",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Age of open defect"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "severity",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Critical",
+                        "color": "#B3261E"
+                      },
+                      {
+                        "value": "Major",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Minor",
+                        "color": "#1C9A8A"
+                      }
+                    ]
+                  },
+                  "displayName": "Severity"
+                }
+              },
+              "frame": {
+                "title": "Open defects by age and severity",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(detection_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `detection_date`)"
+                    },
+                    {
+                      "name": "measure(Defects)",
+                      "expression": "MEASURE(`Defects`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(detection_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Detection week"
+                },
+                "y": {
+                  "fieldName": "measure(Defects)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Defects"
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Repaired",
+                        "color": "#1C9A8A"
+                      },
+                      {
+                        "value": "Accepted",
+                        "color": "#5BC0EB"
+                      },
+                      {
+                        "value": "Open",
+                        "color": "#E4572E"
+                      }
+                    ]
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "title": "Weekly defects by status",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "rw-bays",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "repair_bay",
+                      "expression": "`repair_bay`"
+                    },
+                    {
+                      "name": "measure(Repaired)",
+                      "expression": "MEASURE(`Repaired`)"
+                    },
+                    {
+                      "name": "measure(Avg Repair Minutes)",
+                      "expression": "MEASURE(`Avg Repair Minutes`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`repair_bay`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`repair_bay` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "repair_bay",
+                    "displayName": "Bay"
+                  },
+                  {
+                    "fieldName": "measure(Repaired)",
+                    "displayName": "Repaired",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Avg Repair Minutes)",
+                    "displayName": "Avg min",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Rework bays",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 13,
+            "width": 4,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "f-date",
+            "queries": [
+              {
+                "name": "q_f_date_ds_vehicles",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "inspection_date",
+                      "expression": "`inspection_date`"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "q_f_date_ds_defects",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "detection_date",
+                      "expression": "`detection_date`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "inspection_date",
+                    "queryName": "q_f_date_ds_vehicles"
+                  },
+                  {
+                    "fieldName": "detection_date",
+                    "queryName": "q_f_date_ds_defects"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Date"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-model",
+            "queries": [
+              {
+                "name": "q_f_model_ds_vehicles",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "q_f_model_ds_defects",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "model",
+                    "queryName": "q_f_model_ds_vehicles",
+                    "displayName": "Model"
+                  },
+                  {
+                    "fieldName": "model",
+                    "queryName": "q_f_model_ds_defects",
+                    "displayName": "Model"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Model"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-shift",
+            "queries": [
+              {
+                "name": "q_f_shift_ds_vehicles",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "shift",
+                      "expression": "`shift`"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "q_f_shift_ds_defects",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "shift",
+                      "expression": "`shift`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "shift",
+                    "queryName": "q_f_shift_ds_vehicles",
+                    "displayName": "Shift"
+                  },
+                  {
+                    "fieldName": "shift",
+                    "queryName": "q_f_shift_ds_defects",
+                    "displayName": "Shift"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Shift"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-pilot",
+            "queries": [
+              {
+                "name": "q_f_pilot_ds_vehicles",
+                "query": {
+                  "datasetName": "ds_vehicles",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "is_pilot_build",
+                      "expression": "`is_pilot_build`"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "q_f_pilot_ds_defects",
+                "query": {
+                  "datasetName": "ds_defects",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "is_pilot_build",
+                      "expression": "`is_pilot_build`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "is_pilot_build",
+                    "queryName": "q_f_pilot_ds_vehicles",
+                    "displayName": "Pilot build"
+                  },
+                  {
+                    "fieldName": "is_pilot_build",
+                    "queryName": "q_f_pilot_ds_defects",
+                    "displayName": "Pilot build"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pilot build"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#EEF1F7",
+        "dark": "#0F1626"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#18223A"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#18223A"
+      },
+      "fontColor": {
+        "light": "#14275C",
+        "dark": "#E8ECF4"
+      },
+      "selectionColor": {
+        "light": "#2B6CB0",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#14275C",
+        "#F2A541",
+        "#1C9A8A",
+        "#E4572E",
+        "#8E5BA8",
+        "#5BC0EB",
+        "#2B6CB0",
+        "#9AA5B1"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Inter",
+      "widgetCornerRadius": 10
+    }
+  }
+}

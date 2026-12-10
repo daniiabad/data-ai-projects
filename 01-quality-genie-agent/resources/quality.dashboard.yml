@@ -1,0 +1,8 @@
+resources:
+  dashboards:
+    quality_overview:
+      display_name: Acme Motors - Plant A Quality Overview
+      file_path: ../dashboards/quality_overview.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${resources.schemas.quality.name}

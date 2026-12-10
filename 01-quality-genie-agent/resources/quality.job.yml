@@ -1,0 +1,42 @@
+resources:
+  jobs:
+    quality_daily_refresh:
+      name: quality_daily_refresh
+      description: >
+        Daily refresh: land the next production day (first run = 6-month backfill),
+        refresh the medallion pipeline and (re)create the metric view.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # every day 06:00
+        timezone_id: UTC
+        pause_status: UNPAUSED                  # development mode deploys it paused
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+      tasks:
+        - task_key: land_production_day
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/generator/generate_data.py
+            parameters:
+              - --out
+              - /Volumes/${var.catalog}/${resources.schemas.quality.name}/landing
+              - --next-day
+
+        - task_key: refresh_medallion
+          depends_on:
+            - task_key: land_production_day
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.quality_medallion.id}
+
+        - task_key: create_metric_view
+          depends_on:
+            - task_key: refresh_medallion
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/metrics/create_metric_view.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${resources.schemas.quality.name}
