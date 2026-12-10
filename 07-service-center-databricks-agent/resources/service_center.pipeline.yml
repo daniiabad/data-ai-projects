@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    service_center_medallion:
+      name: service_center_medallion
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.service_center.name}
+      serverless: true
+      channel: CURRENT
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.service_center.name}/landing
+      libraries:
+        - file:
+            path: ../src/pipeline/bronze.py
+        - file:
+            path: ../src/pipeline/silver.sql
+        - file:
+            path: ../src/pipeline/gold.sql

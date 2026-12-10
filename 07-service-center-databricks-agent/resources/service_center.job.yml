@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    service_center_end_to_end:
+      name: service_center_end_to_end
+      description: Generate synthetic export -> medallion pipeline -> metric view
+      tasks:
+        - task_key: generate_synthetic_export
+          notebook_task:
+            notebook_path: ../src/generator/generate_data.py
+            base_parameters:
+              out: /Volumes/${var.catalog}/${resources.schemas.service_center.name}/landing
+
+        - task_key: refresh_medallion
+          depends_on:
+            - task_key: generate_synthetic_export
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.service_center_medallion.id}
+
+        - task_key: create_metric_view
+          depends_on:
+            - task_key: refresh_medallion
+          notebook_task:
+            notebook_path: ../src/metrics/create_metric_view.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.service_center.name}

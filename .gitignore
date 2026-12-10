@@ -1,0 +1,6 @@
+*.pbix
+*.xlsx
+.env
+__pycache__/
+.DS_Store
+PROMPTS_POR_PROYECTO.md

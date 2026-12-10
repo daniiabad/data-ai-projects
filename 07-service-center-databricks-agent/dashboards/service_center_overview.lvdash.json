@@ -1,0 +1,3418 @@
+{
+  "datasets": [
+    {
+      "name": "ds_appts",
+      "displayName": "Appointments",
+      "queryLines": [
+        "SELECT appointment_id, vin, entry_date, entry_week, entry_hour, entry_weekday, status, arrival_type, customer_type,\n",
+        "       vehicle_model, brand, segment, powertrain, model_year, vehicle_age_years, dealer_region,\n",
+        "       campaign_category, severity, campaigns_count, operations_done, est_minutes_done, actual_minutes,\n",
+        "       turnaround_days, days_to_invoice, csat_score,\n",
+        "       CASE WHEN is_invoiced THEN 1 ELSE 0 END AS invoiced_flag,\n",
+        "       CASE WHEN is_open THEN 1 ELSE 0 END AS open_flag,\n",
+        "       CASE WHEN is_cancelled THEN 1 ELSE 0 END AS cancelled_flag\n",
+        "FROM gold_appointments"
+      ],
+      "columns": [
+        {
+          "displayName": "Appointments",
+          "description": "Vehicle visits",
+          "expression": "COUNT(`appointment_id`)"
+        },
+        {
+          "displayName": "Invoiced",
+          "description": "Visits fully invoiced",
+          "expression": "SUM(`invoiced_flag`)"
+        },
+        {
+          "displayName": "Open",
+          "description": "Pending repair or invoicing",
+          "expression": "SUM(`open_flag`)"
+        },
+        {
+          "displayName": "Cancellation Rate",
+          "description": "Cancelled / all visits",
+          "expression": "SUM(`cancelled_flag`) * 1.0 / COUNT(`appointment_id`)"
+        },
+        {
+          "displayName": "Avg Turnaround",
+          "description": "Days from entry to close",
+          "expression": "AVG(`turnaround_days`)"
+        },
+        {
+          "displayName": "Avg Days to Invoice",
+          "description": "Days from close to invoice",
+          "expression": "AVG(`days_to_invoice`)"
+        },
+        {
+          "displayName": "Labour Hours",
+          "description": "Actual labour hours",
+          "expression": "SUM(`actual_minutes`) / 60.0"
+        },
+        {
+          "displayName": "Labour Efficiency",
+          "description": "Standard / actual minutes",
+          "expression": "SUM(`est_minutes_done`) * 1.0 / SUM(`actual_minutes`)"
+        },
+        {
+          "displayName": "Avg CSAT",
+          "description": "Customer satisfaction 1-5",
+          "expression": "AVG(`csat_score`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_funnel",
+      "displayName": "Visit funnel",
+      "queryLines": [
+        "SELECT entry_date, vehicle_model, powertrain, dealer_region, customer_type, campaign_category, s.stage, s.n\n",
+        "FROM gold_appointments\n",
+        "LATERAL VIEW stack(4,\n",
+        "  '1 · Booked', CASE WHEN NOT is_cancelled THEN 1 ELSE 0 END,\n",
+        "  '2 · Arrived', CASE WHEN status IN ('Pending repair', 'Pending invoicing', 'Invoiced') THEN 1 ELSE 0 END,\n",
+        "  '3 · Repaired', CASE WHEN status IN ('Pending invoicing', 'Invoiced') THEN 1 ELSE 0 END,\n",
+        "  '4 · Invoiced', CASE WHEN is_invoiced THEN 1 ELSE 0 END) s AS stage, n"
+      ]
+    },
+    {
+      "name": "ds_mech",
+      "displayName": "Mechanic labour",
+      "queryLines": [
+        "SELECT work_date, work_week, mechanic, campaign_category, operations_done, standard_minutes, actual_minutes\n",
+        "FROM gold_mechanic_daily"
+      ],
+      "columns": [
+        {
+          "displayName": "Operations",
+          "description": "Operations completed",
+          "expression": "SUM(`operations_done`)"
+        },
+        {
+          "displayName": "Hours",
+          "description": "Actual hours",
+          "expression": "SUM(`actual_minutes`) / 60.0"
+        },
+        {
+          "displayName": "Efficiency",
+          "description": "Standard / actual minutes",
+          "expression": "SUM(`standard_minutes`) * 1.0 / SUM(`actual_minutes`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_ops",
+      "displayName": "Operation efficiency",
+      "queryLines": [
+        "SELECT CAST(r.start_ts AS DATE) AS work_date, o.campaign_category,\n",
+        "       CASE WHEN o.est_minutes * 1.0 / r.actual_minutes < 0.8 THEN '1 · < 0.80'\n",
+        "            WHEN o.est_minutes * 1.0 / r.actual_minutes < 0.9 THEN '2 · 0.80-0.90'\n",
+        "            WHEN o.est_minutes * 1.0 / r.actual_minutes < 1.0 THEN '3 · 0.90-1.00'\n",
+        "            WHEN o.est_minutes * 1.0 / r.actual_minutes < 1.1 THEN '4 · 1.00-1.10'\n",
+        "            WHEN o.est_minutes * 1.0 / r.actual_minutes < 1.2 THEN '5 · 1.10-1.20'\n",
+        "            ELSE '6 · >= 1.20' END AS efficiency_band\n",
+        "FROM silver_repairs r JOIN silver_operations o USING (operation_id)\n",
+        "WHERE r.end_ts IS NOT NULL AND NOT r.is_not_applicable"
+      ]
+    },
+    {
+      "name": "ds_campaigns",
+      "displayName": "Campaigns",
+      "queryLines": [
+        "SELECT month, campaign_code, brand, vehicle_model, campaign_category, severity, vehicles, operations_done,\n",
+        "       operations_not_applicable, standard_minutes, actual_minutes\n",
+        "FROM gold_campaign_kpis"
+      ],
+      "columns": [
+        {
+          "displayName": "Vehicles Treated",
+          "description": "Vehicles treated",
+          "expression": "SUM(`vehicles`)"
+        },
+        {
+          "displayName": "Campaign Efficiency",
+          "description": "Standard / actual minutes",
+          "expression": "SUM(`standard_minutes`) * 1.0 / SUM(`actual_minutes`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_stock",
+      "displayName": "Stock status",
+      "queryLines": [
+        "SELECT part_ref, description, part_family, bin_location, stock_on_hand, min_stock, unit_price, stock_value,\n",
+        "       stock_status, coverage_bucket, abc_class, suggested_order_qty, consumed_90d, days_of_cover,\n",
+        "       consumption_value_365d, cumulative_share, consumption_rank,\n",
+        "       CASE WHEN days_of_cover < 7 OR stock_on_hand = 0 THEN 1 ELSE 0 END AS at_risk_flag\n",
+        "FROM gold_stock_status"
+      ],
+      "columns": [
+        {
+          "displayName": "Stock Value",
+          "description": "On hand x unit price",
+          "expression": "SUM(`stock_value`)"
+        },
+        {
+          "displayName": "Parts at Risk",
+          "description": "Out of stock or under 7 days of cover",
+          "expression": "SUM(`at_risk_flag`)"
+        },
+        {
+          "displayName": "Parts",
+          "description": "Active parts",
+          "expression": "COUNT(`part_ref`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_stock_month",
+      "displayName": "Stock by month",
+      "queryLines": [
+        "SELECT month, closing_stock_value, consumption_value, receipts_value, rush_orders, rush_cost FROM gold_stock_monthly"
+      ],
+      "columns": [
+        {
+          "displayName": "Inventory Value",
+          "description": "Month-end stock value",
+          "expression": "SUM(`closing_stock_value`)"
+        },
+        {
+          "displayName": "Consumption",
+          "description": "Value of parts consumed",
+          "expression": "SUM(`consumption_value`)"
+        },
+        {
+          "displayName": "Rush Orders",
+          "description": "Urgent purchase lines",
+          "expression": "SUM(`rush_orders`)"
+        },
+        {
+          "displayName": "Rush Cost",
+          "description": "Cost of urgent purchases",
+          "expression": "SUM(`rush_cost`)"
+        },
+        {
+          "displayName": "Annual Turnover",
+          "description": "Annualised consumption / average stock value",
+          "expression": "SUM(`consumption_value`) * 12.0 / COUNT(`month`) / AVG(`closing_stock_value`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_pareto",
+      "displayName": "ABC top 40",
+      "queryLines": [
+        "SELECT consumption_rank, consumption_value_365d, abc_class FROM gold_stock_status WHERE consumption_rank <= 40"
+      ]
+    },
+    {
+      "name": "ds_critical",
+      "displayName": "Critical parts",
+      "queryLines": [
+        "SELECT part_ref, part_family, abc_class, stock_on_hand, days_of_cover, stock_status, suggested_order_qty\n",
+        "FROM gold_stock_status WHERE stock_status <> 'OK'"
+      ]
+    },
+    {
+      "name": "ds_flows",
+      "displayName": "Consumption by family",
+      "queryLines": [
+        "SELECT month, part_family, units, value_eur FROM gold_stock_flows WHERE movement_type <> 'IN'"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "week",
+      "displayName": "Workshop week",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "wk-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Workshop week\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "The daily pulse of the service center: visits, flow through the workshop and arrival pattern.  \n",
+                "*Acme Motors · Plant A — fictitious company, all data synthetic.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Appointments)",
+                  "displayName": "Appointments",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Appointments",
+                "showTitle": true,
+                "description": "Vehicle visits booked",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Invoiced)",
+                      "expression": "MEASURE(`Invoiced`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Invoiced)",
+                  "displayName": "Invoiced",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Invoiced",
+                "showTitle": true,
+                "description": "Visits fully invoiced",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Open)",
+                      "expression": "MEASURE(`Open`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Open)",
+                  "displayName": "Open in workshop",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Open in workshop",
+                "showTitle": true,
+                "description": "Pending repair or invoicing",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Avg Turnaround)",
+                      "expression": "MEASURE(`Avg Turnaround`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Turnaround)",
+                  "displayName": "Avg turnaround (days)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Avg turnaround (days)",
+                "showTitle": true,
+                "description": "Entry to close",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Avg Days to Invoice)",
+                      "expression": "MEASURE(`Avg Days to Invoice`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Days to Invoice)",
+                  "displayName": "Avg days to invoice",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Avg days to invoice",
+                "showTitle": true,
+                "description": "Close to invoice",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-k6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Cancellation Rate)",
+                      "expression": "MEASURE(`Cancellation Rate`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Cancellation Rate)",
+                  "displayName": "Cancellation rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Cancellation rate",
+                "showTitle": true,
+                "description": "Cancelled / booked",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-funnel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_funnel",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "stage",
+                      "expression": "`stage`"
+                    },
+                    {
+                      "name": "sum(n)",
+                      "expression": "SUM(`n`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(n)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Visits"
+                },
+                "y": {
+                  "fieldName": "stage",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "stage",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                }
+              },
+              "frame": {
+                "title": "From booking to invoice",
+                "showTitle": true,
+                "description": "Booked visits reaching each stage",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "weekly(entry_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `entry_date`)"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(entry_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "weekly(entry_date)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Appointments"
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Invoiced",
+                        "color": "#14275C"
+                      },
+                      {
+                        "value": "Pending invoicing",
+                        "color": "#5BC0EB"
+                      },
+                      {
+                        "value": "Pending repair",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Not arrived",
+                        "color": "#9AA5B1"
+                      },
+                      {
+                        "value": "Cancelled",
+                        "color": "#E4572E"
+                      }
+                    ]
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "title": "Weekly visits by status",
+                "showTitle": true,
+                "description": "Recent weeks still have visits in progress",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-heat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "entry_hour",
+                      "expression": "`entry_hour`"
+                    },
+                    {
+                      "name": "entry_weekday",
+                      "expression": "`entry_weekday`"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "frame": {
+                "title": "When do vehicles arrive?",
+                "showTitle": true,
+                "description": "Visits by weekday and hour",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "entry_hour",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "entry_hour",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "entry_weekday",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "entry_weekday",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "color": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#DCE6F5",
+                        "end": "#14275C"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "wk-arrival",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "arrival_type",
+                      "expression": "`arrival_type`"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Appointments"
+                },
+                "y": {
+                  "fieldName": "arrival_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "arrival_type",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                }
+              },
+              "frame": {
+                "title": "Visits by arrival type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 12,
+            "width": 5,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "productivity",
+      "displayName": "Productivity",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "pr-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Productivity\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Labour against the standard time of each campaign operation. Efficiency above 1.00 = faster than standard.  \n",
+                "*Acme Motors · Plant A — fictitious company, all data synthetic.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Operations)",
+                      "expression": "MEASURE(`Operations`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Operations)",
+                  "displayName": "Operations completed",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Operations completed",
+                "showTitle": true,
+                "description": "Campaign operations closed",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Hours)",
+                      "expression": "MEASURE(`Hours`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Hours)",
+                  "displayName": "Labour hours",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Labour hours",
+                "showTitle": true,
+                "description": "Actual hours worked",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Efficiency)",
+                      "expression": "MEASURE(`Efficiency`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Efficiency)",
+                  "displayName": "Labour efficiency",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Labour efficiency",
+                "showTitle": true,
+                "description": "Standard / actual minutes",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-k4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Avg Turnaround)",
+                      "expression": "MEASURE(`Avg Turnaround`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Turnaround)",
+                  "displayName": "Avg turnaround (days)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Avg turnaround (days)",
+                "showTitle": true,
+                "description": "Entry to close",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-eff",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "monthly(work_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `work_date`)"
+                    },
+                    {
+                      "name": "measure(Efficiency)",
+                      "expression": "MEASURE(`Efficiency`)"
+                    },
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(work_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "monthly(work_date)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Efficiency)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Efficiency",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "campaign_category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Campaign category"
+                }
+              },
+              "frame": {
+                "title": "Monthly efficiency by campaign category",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-hist",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ops",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "efficiency_band",
+                      "expression": "`efficiency_band`"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "efficiency_band",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "efficiency_band",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Operations"
+                }
+              },
+              "frame": {
+                "title": "Efficiency per operation",
+                "showTitle": true,
+                "description": "Standard / actual time, operations per band",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "mechanic",
+                      "expression": "`mechanic`"
+                    },
+                    {
+                      "name": "measure(Operations)",
+                      "expression": "MEASURE(`Operations`)"
+                    },
+                    {
+                      "name": "measure(Hours)",
+                      "expression": "MEASURE(`Hours`)"
+                    },
+                    {
+                      "name": "measure(Efficiency)",
+                      "expression": "MEASURE(`Efficiency`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Efficiency`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "mechanic",
+                    "displayName": "Mechanic"
+                  },
+                  {
+                    "fieldName": "measure(Operations)",
+                    "displayName": "Operations",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Hours)",
+                    "displayName": "Hours",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Efficiency)",
+                    "displayName": "Efficiency",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    },
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "1.0"
+                            },
+                            "operator": ">="
+                          },
+                          "backgroundColor": {
+                            "hex": "#D6F0EA"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "0.95"
+                            },
+                            "operator": ">="
+                          },
+                          "backgroundColor": {
+                            "hex": "#FDF0DA"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "0.95"
+                            },
+                            "operator": "<"
+                          },
+                          "backgroundColor": {
+                            "hex": "#FBE3DC"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Mechanic scorecard",
+                "showTitle": true,
+                "description": "Green >= 1.00, amber 0.95-1.00, red below",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pr-mech",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mech",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "mechanic",
+                      "expression": "`mechanic`"
+                    },
+                    {
+                      "name": "measure(Hours)",
+                      "expression": "MEASURE(`Hours`)"
+                    },
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mechanic",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "mechanic",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Hours)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Hours"
+                },
+                "color": {
+                  "fieldName": "campaign_category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Campaign category"
+                }
+              },
+              "frame": {
+                "title": "Hours by mechanic and category",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "campaigns",
+      "displayName": "Campaigns & vehicles",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "cp-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Campaigns & vehicles\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Which campaigns, models and powertrains drive the workload, and how severe they are.  \n",
+                "*Acme Motors · Plant A — fictitious company, all data synthetic.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-sankey",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    },
+                    {
+                      "name": "vehicle_model",
+                      "expression": "`vehicle_model`"
+                    },
+                    {
+                      "name": "powertrain",
+                      "expression": "`powertrain`"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "sankey",
+              "frame": {
+                "title": "Campaign category → model → powertrain",
+                "showTitle": true,
+                "description": "Visits flowing through each combination",
+                "showDescription": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Appointments)"
+                },
+                "stages": [
+                  {
+                    "fieldName": "campaign_category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "vehicle_model",
+                    "displayName": "Model"
+                  },
+                  {
+                    "fieldName": "powertrain",
+                    "displayName": "Powertrain"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-sev",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_campaigns",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    },
+                    {
+                      "name": "measure(Vehicles Treated)",
+                      "expression": "MEASURE(`Vehicles Treated`)"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Vehicles Treated)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Vehicles Treated"
+                },
+                "y": {
+                  "fieldName": "campaign_category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "campaign_category",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "color": {
+                  "fieldName": "severity",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Critical",
+                        "color": "#B3261E"
+                      },
+                      {
+                        "value": "High",
+                        "color": "#E4572E"
+                      },
+                      {
+                        "value": "Medium",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Low",
+                        "color": "#1C9A8A"
+                      }
+                    ]
+                  },
+                  "displayName": "Severity"
+                }
+              },
+              "frame": {
+                "title": "Vehicles by category and severity",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_campaigns",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    },
+                    {
+                      "name": "measure(Vehicles Treated)",
+                      "expression": "MEASURE(`Vehicles Treated`)"
+                    },
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "monthly(month)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Vehicles Treated)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Vehicles Treated"
+                },
+                "color": {
+                  "fieldName": "campaign_category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Campaign category"
+                }
+              },
+              "frame": {
+                "title": "Monthly vehicles by category",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-pt",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    },
+                    {
+                      "name": "powertrain",
+                      "expression": "`powertrain`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Visits by powertrain",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "powertrain",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Powertrain"
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 10,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cp-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_campaigns",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "campaign_code",
+                      "expression": "`campaign_code`"
+                    },
+                    {
+                      "name": "vehicle_model",
+                      "expression": "`vehicle_model`"
+                    },
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    },
+                    {
+                      "name": "measure(Vehicles Treated)",
+                      "expression": "MEASURE(`Vehicles Treated`)"
+                    },
+                    {
+                      "name": "measure(Campaign Efficiency)",
+                      "expression": "MEASURE(`Campaign Efficiency`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Vehicles Treated`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "campaign_code",
+                    "displayName": "Campaign"
+                  },
+                  {
+                    "fieldName": "vehicle_model",
+                    "displayName": "Model"
+                  },
+                  {
+                    "fieldName": "campaign_category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "severity",
+                    "displayName": "Severity"
+                  },
+                  {
+                    "fieldName": "measure(Vehicles Treated)",
+                    "displayName": "Vehicles",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "measure(Campaign Efficiency)",
+                    "displayName": "Efficiency",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    },
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "1.0"
+                            },
+                            "operator": ">="
+                          },
+                          "backgroundColor": {
+                            "hex": "#D6F0EA"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "0.95"
+                            },
+                            "operator": ">="
+                          },
+                          "backgroundColor": {
+                            "hex": "#FDF0DA"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "0.95"
+                            },
+                            "operator": "<"
+                          },
+                          "backgroundColor": {
+                            "hex": "#FBE3DC"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Campaign scorecard",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock",
+      "displayName": "Stock",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "sk-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Stock · inventory health\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Money tied up in parts, what is about to run out, and how often the workshop has to buy in a rush.  \n",
+                "*Acme Motors · Plant A — fictitious company, all data synthetic.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock_month",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Inventory Value)",
+                      "expression": "MEASURE(`Inventory Value`)"
+                    },
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Inventory Value)",
+                  "displayName": "Inventory value",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(month)"
+                }
+              },
+              "frame": {
+                "title": "Inventory value",
+                "showTitle": true,
+                "description": "Month-end value and trend",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Parts at Risk)",
+                      "expression": "MEASURE(`Parts at Risk`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Parts at Risk)",
+                  "displayName": "Parts at risk"
+                }
+              },
+              "frame": {
+                "title": "Parts at risk",
+                "showTitle": true,
+                "description": "Out of stock or < 7 days of cover",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock_month",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Annual Turnover)",
+                      "expression": "MEASURE(`Annual Turnover`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Annual Turnover)",
+                  "displayName": "Annual turnover",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Annual turnover",
+                "showTitle": true,
+                "description": "Consumption / average stock",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-k4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock_month",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Rush Orders)",
+                      "expression": "MEASURE(`Rush Orders`)"
+                    },
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Rush Orders)",
+                  "displayName": "Rush orders",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(month)"
+                }
+              },
+              "frame": {
+                "title": "Rush orders",
+                "showTitle": true,
+                "description": "Urgent purchases per month",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-value",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock_month",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    },
+                    {
+                      "name": "measure(Consumption)",
+                      "expression": "MEASURE(`Consumption`)"
+                    },
+                    {
+                      "name": "measure(Inventory Value)",
+                      "expression": "MEASURE(`Inventory Value`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "combo",
+              "frame": {
+                "title": "Inventory value vs. monthly consumption",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "monthly(month)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(Consumption)",
+                        "displayName": "Consumption (EUR)",
+                        "format": {
+                          "type": "number-currency",
+                          "currencyCode": "EUR",
+                          "abbreviation": "compact",
+                          "decimalPlaces": {
+                            "type": "max",
+                            "places": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(Inventory Value)",
+                        "displayName": "Inventory value (EUR)",
+                        "format": {
+                          "type": "number-currency",
+                          "currencyCode": "EUR",
+                          "abbreviation": "compact",
+                          "decimalPlaces": {
+                            "type": "max",
+                            "places": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-cover",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_stock",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "coverage_bucket",
+                      "expression": "`coverage_bucket`"
+                    },
+                    {
+                      "name": "measure(Parts)",
+                      "expression": "MEASURE(`Parts`)"
+                    },
+                    {
+                      "name": "coverage_bucket",
+                      "expression": "`coverage_bucket`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Parts)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Parts"
+                },
+                "y": {
+                  "fieldName": "coverage_bucket",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "coverage_bucket",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "color": {
+                  "fieldName": "coverage_bucket",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "1 · 0-7 days",
+                        "color": "#E4572E"
+                      },
+                      {
+                        "value": "2 · 7-30 days",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "3 · 30-90 days",
+                        "color": "#1C9A8A"
+                      },
+                      {
+                        "value": "4 · 90+ days",
+                        "color": "#2B6CB0"
+                      },
+                      {
+                        "value": "5 · No recent use",
+                        "color": "#9AA5B1"
+                      }
+                    ]
+                  },
+                  "displayName": "Coverage bucket"
+                }
+              },
+              "frame": {
+                "title": "Coverage traffic light",
+                "showTitle": true,
+                "description": "Parts by days of stock left",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-pareto",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_pareto",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "consumption_rank",
+                      "expression": "`consumption_rank`"
+                    },
+                    {
+                      "name": "sum(consumption_value_365d)",
+                      "expression": "SUM(`consumption_value_365d`)"
+                    },
+                    {
+                      "name": "abc_class",
+                      "expression": "`abc_class`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "consumption_rank",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Rank"
+                },
+                "y": {
+                  "fieldName": "sum(consumption_value_365d)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Consumption, last 12 months",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "abc_class",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "A",
+                        "color": "#14275C"
+                      },
+                      {
+                        "value": "B",
+                        "color": "#2B6CB0"
+                      },
+                      {
+                        "value": "C",
+                        "color": "#5BC0EB"
+                      }
+                    ]
+                  },
+                  "displayName": "Abc class"
+                }
+              },
+              "frame": {
+                "title": "ABC analysis · top 40 parts by consumption",
+                "showTitle": true,
+                "description": "Class A = parts carrying 80% of the consumption value",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-heat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_flows",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    },
+                    {
+                      "name": "part_family",
+                      "expression": "`part_family`"
+                    },
+                    {
+                      "name": "sum(value_eur)",
+                      "expression": "SUM(`value_eur`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "frame": {
+                "title": "Consumption by part family and month",
+                "showTitle": true,
+                "description": "Value of parts consumed",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "monthly(month)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "part_family",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "part_family",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(value_eur)",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#DCE6F5",
+                        "end": "#14275C"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sk-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_critical",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "part_ref",
+                      "expression": "`part_ref`"
+                    },
+                    {
+                      "name": "part_family",
+                      "expression": "`part_family`"
+                    },
+                    {
+                      "name": "abc_class",
+                      "expression": "`abc_class`"
+                    },
+                    {
+                      "name": "stock_on_hand",
+                      "expression": "`stock_on_hand`"
+                    },
+                    {
+                      "name": "days_of_cover",
+                      "expression": "`days_of_cover`"
+                    },
+                    {
+                      "name": "stock_status",
+                      "expression": "`stock_status`"
+                    },
+                    {
+                      "name": "suggested_order_qty",
+                      "expression": "`suggested_order_qty`"
+                    }
+                  ],
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`days_of_cover`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "part_ref",
+                    "displayName": "Part"
+                  },
+                  {
+                    "fieldName": "part_family",
+                    "displayName": "Family"
+                  },
+                  {
+                    "fieldName": "abc_class",
+                    "displayName": "ABC"
+                  },
+                  {
+                    "fieldName": "stock_on_hand",
+                    "displayName": "On hand"
+                  },
+                  {
+                    "fieldName": "days_of_cover",
+                    "displayName": "Days of cover",
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 1
+                      }
+                    },
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "7"
+                            },
+                            "operator": "<"
+                          },
+                          "backgroundColor": {
+                            "hex": "#FBE3DC"
+                          }
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "30"
+                            },
+                            "operator": "<"
+                          },
+                          "backgroundColor": {
+                            "hex": "#FDF0DA"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "fieldName": "stock_status",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "suggested_order_qty",
+                    "displayName": "Suggested order"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Critical parts",
+                "showTitle": true,
+                "description": "Red < 7 days of cover, amber < 30",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "displayName": "Customers & regions",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "cu-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Customers & regions\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-sub",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Satisfaction and demand by customer type, region and vehicle age.  \n",
+                "*Acme Motors · Plant A — fictitious company, all data synthetic.*\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Avg CSAT)",
+                      "expression": "MEASURE(`Avg CSAT`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg CSAT)",
+                  "displayName": "Avg CSAT (1-5)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Avg CSAT (1-5)",
+                "showTitle": true,
+                "description": "Post-invoice survey",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Appointments)",
+                  "displayName": "Vehicles served",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Vehicles served",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "measure(Cancellation Rate)",
+                      "expression": "MEASURE(`Cancellation Rate`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Cancellation Rate)",
+                  "displayName": "Cancellation rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "title": "Cancellation rate",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-heat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "dealer_region",
+                      "expression": "`dealer_region`"
+                    },
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    },
+                    {
+                      "name": "measure(Avg CSAT)",
+                      "expression": "MEASURE(`Avg CSAT`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "frame": {
+                "title": "CSAT by region and segment",
+                "showTitle": true,
+                "description": "Darker = happier customers",
+                "showDescription": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "dealer_region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "dealer_region",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "segment",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "color": {
+                  "fieldName": "measure(Avg CSAT)",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#DCE6F5",
+                        "end": "#14275C"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-ctype",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "customer_type",
+                      "expression": "`customer_type`"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    },
+                    {
+                      "name": "dealer_region",
+                      "expression": "`dealer_region`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "customer_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "customer_type",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Appointments"
+                },
+                "color": {
+                  "fieldName": "dealer_region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Dealer region"
+                }
+              },
+              "frame": {
+                "title": "Visits by customer type and region",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-age",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "vehicle_age_years",
+                      "expression": "`vehicle_age_years`"
+                    },
+                    {
+                      "name": "measure(Appointments)",
+                      "expression": "MEASURE(`Appointments`)"
+                    },
+                    {
+                      "name": "powertrain",
+                      "expression": "`powertrain`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "vehicle_age_years",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "vehicle_age_years",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Appointments)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Appointments"
+                },
+                "color": {
+                  "fieldName": "powertrain",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Powertrain"
+                }
+              },
+              "frame": {
+                "title": "Visits by vehicle age (years)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cu-csat-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "monthly(entry_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `entry_date`)"
+                    },
+                    {
+                      "name": "measure(Avg CSAT)",
+                      "expression": "MEASURE(`Avg CSAT`)"
+                    },
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(entry_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "monthly(entry_date)",
+                  "axis": {
+                    "hideTitle": true
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Avg CSAT)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Avg CSAT",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Segment"
+                }
+              },
+              "frame": {
+                "title": "Monthly avg CSAT by segment",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "f-date",
+            "queries": [
+              {
+                "name": "q_f_date",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "entry_date",
+                      "expression": "`entry_date`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "entry_date",
+                    "queryName": "q_f_date"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Visit date"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-model",
+            "queries": [
+              {
+                "name": "q_f_model",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "vehicle_model",
+                      "expression": "`vehicle_model`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "vehicle_model",
+                    "queryName": "q_f_model",
+                    "displayName": "Vehicle model"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Vehicle model"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-pt",
+            "queries": [
+              {
+                "name": "q_f_pt",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "powertrain",
+                      "expression": "`powertrain`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "powertrain",
+                    "queryName": "q_f_pt",
+                    "displayName": "Powertrain"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Powertrain"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-region",
+            "queries": [
+              {
+                "name": "q_f_region",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "dealer_region",
+                      "expression": "`dealer_region`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "dealer_region",
+                    "queryName": "q_f_region",
+                    "displayName": "Dealer region"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Dealer region"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-ctype",
+            "queries": [
+              {
+                "name": "q_f_ctype",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "customer_type",
+                      "expression": "`customer_type`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "customer_type",
+                    "queryName": "q_f_ctype",
+                    "displayName": "Customer type"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Customer type"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f-cat",
+            "queries": [
+              {
+                "name": "q_f_cat",
+                "query": {
+                  "datasetName": "ds_appts",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "campaign_category",
+                      "expression": "`campaign_category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "campaign_category",
+                    "queryName": "q_f_cat",
+                    "displayName": "Campaign category"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Campaign category"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#EEF1F7",
+        "dark": "#0F1626"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#18223A"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#18223A"
+      },
+      "fontColor": {
+        "light": "#14275C",
+        "dark": "#E8ECF4"
+      },
+      "selectionColor": {
+        "light": "#2B6CB0",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#14275C",
+        "#F2A541",
+        "#1C9A8A",
+        "#2B6CB0",
+        "#E4572E",
+        "#8E5BA8",
+        "#5BC0EB",
+        "#9AA5B1"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Inter",
+      "widgetCornerRadius": 12
+    }
+  }
+}
