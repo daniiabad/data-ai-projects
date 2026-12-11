@@ -11,4 +11,4 @@ resources:
       schema_name: ${resources.schemas.service_center.name}
       name: landing
       volume_type: MANAGED
-      comment: Simulated Synapse Link for Dataverse export (one folder per table, monthly CSV partitions)
+      comment: Simulated incremental export of the operational system (one folder per table, monthly CSV partitions)

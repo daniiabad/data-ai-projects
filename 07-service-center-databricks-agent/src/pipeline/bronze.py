@@ -1,5 +1,5 @@
 """Bronze: raw, append-only copies of every landed table (Auto Loader over the
-Synapse-Link-style CSV folders). One streaming table per source table."""
+incremental-export CSV folders). One streaming table per source table."""
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 

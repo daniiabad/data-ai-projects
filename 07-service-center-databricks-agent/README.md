@@ -3,12 +3,12 @@
 Lakehouse analytics and a natural-language assistant for a vehicle **service center** that executes recall campaigns — built on Databricks with fully **synthetic data** for the fictitious company *Acme Motors, Plant A*.
 
 ## Problem
-A workshop runs its day-to-day operations in a Power Apps + Dataverse app: appointments, repair orders, campaign operations, parts and invoicing. The app is great for data entry but not for analysis: managers cannot easily answer *"which campaigns take longer than the standard time?"*, *"how many vehicles are waiting to be invoiced?"* or *"which parts will run out next week?"* without exporting to spreadsheets.
+A workshop runs its day-to-day operations in an operational workshop-management system: appointments, repair orders, campaign operations, parts and invoicing. The system is great for data entry but not for analysis: managers cannot easily answer *"which campaigns take longer than the standard time?"*, *"how many vehicles are waiting to be invoiced?"* or *"which parts will run out next week?"* without exporting to spreadsheets.
 
 ## Solution & architecture
 ![Architecture](images/architecture.png)
 
-- **Production path:** Dataverse tables are exported incrementally with **Azure Synapse Link** and ingested into Unity Catalog with **Lakeflow Connect / Auto Loader**.
+- **Production path:** the operational tables are exported incrementally to the data lake (one folder per table, CSV partitions) and ingested into Unity Catalog with **Auto Loader**.
 - **In this replica the ingestion is simulated:** a seeded Python generator writes the same folder layout (one folder per table, monthly CSV partitions) into a Unity Catalog volume, so the rest of the platform is identical.
 - A **Lakeflow Spark Declarative Pipeline** builds the medallion layers:
   - **Bronze** – 14 append-only streaming tables with lineage columns (`_source_file`, `_ingested_at`).
@@ -49,7 +49,6 @@ A workshop runs its day-to-day operations in a Power Apps + Dataverse app: appoi
   - Genie;
   - Declarative Automation Bundles.
 - Python 3 (standard library) and Pillow for the diagram.
-- Reference source system: Power Apps, Dataverse, Azure Synapse Link.
 
 ## Screenshots
 All screenshots come from the deployed replica on Databricks Free Edition (synthetic data only).

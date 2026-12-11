@@ -48,17 +48,17 @@ d.text((40, 40), "Acme Motors service center - data platform architecture", font
 d.text((40, 82), "Production path (top) and how this replica simulates it (dashed)", font=F_S, fill=MUTED)
 
 y = 170
-box(40, y, 250, 120, "Power Apps", "canvas app\nworkshop users", "#eef2ff", "#4E5185")
-box(350, y, 250, 120, "Dataverse", "operational tables\n(appointments, repairs...)", "#eef2ff", "#4E5185")
-box(660, y, 270, 120, "Synapse Link", "incremental export\nto the data lake", "#fff4e6", "#E69F00")
-box(990, y, 270, 120, "Lakeflow Connect", "Auto Loader ingest\ninto Unity Catalog", "#fff4e6", "#E69F00")
+box(40, y, 250, 120, "Workshop app", "front end\nworkshop users", "#eef2ff", "#4E5185")
+box(350, y, 250, 120, "Operational DB", "operational tables\n(appointments, repairs...)", "#eef2ff", "#4E5185")
+box(660, y, 270, 120, "Incremental export", "change feed\nto the data lake", "#fff4e6", "#E69F00")
+box(990, y, 270, 120, "Auto Loader", "streaming ingest\ninto Unity Catalog", "#fff4e6", "#E69F00")
 arrow(290, y + 60, 350, y + 60)
 arrow(600, y + 60, 660, y + 60)
 arrow(930, y + 60, 990, y + 60)
 
 y2 = 400
 box(40, y2, 300, 140, "Synthetic generator", "Python, fixed seed\n~38k visits, ~120k repairs\nmonthly CSV per table", "#f4f4f6", "#5b6478", dashed=True)
-box(400, y2, 260, 140, "UC Volume: landing", "same folder layout as\nthe Synapse Link export", "#f4f4f6", "#5b6478", dashed=True)
+box(400, y2, 260, 140, "UC Volume: landing", "same folder layout as\nthe production export", "#f4f4f6", "#5b6478", dashed=True)
 arrow(340, y2 + 70, 400, y2 + 70, "writes")
 arrow(660, y2 + 70, 720, y2 + 70)
 d.line([(1125, 290), (1125, 350), (790, 350), (790, y2)], fill=LINE, width=4)

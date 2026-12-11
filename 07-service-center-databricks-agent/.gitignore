@@ -1,5 +1,5 @@
 # internal reference only - never commit
-schema_dataverse.md
+schema_*.md
 # generated data and bundle state
 landing/
 .databricks/

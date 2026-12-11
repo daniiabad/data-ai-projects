@@ -1,8 +1,8 @@
 # Databricks notebook source
 """Synthetic data generator for the Acme Motors service center (Plant A).
 
-Writes one folder per table with monthly CSV partitions, mimicking an Azure
-Synapse Link for Dataverse export:  <out>/<table>/<YYYY-MM>.csv
+Writes one folder per table with monthly CSV partitions, mimicking an incremental
+export of the operational workshop system:  <out>/<table>/<YYYY-MM>.csv
 
 Pure standard library, fixed seed -> byte-identical output on every run.
 
