@@ -5,6 +5,6 @@ Hands-on data and AI projects built around manufacturing and after-sales service
 | Project | Stack | What it shows |
 |---|---|---|
 | [01 · Plant quality KPIs](01-plant-quality-kpis/) | Databricks · Lakeflow SDP · Unity Catalog metric views · Delta MERGE · Genie · AI/BI · DABs | A quality KPI project end to end: legacy KPI reconciled to zero difference with a daily check, regression fingerprint, migration from a source that deletes history (idempotent MERGE, validated field by field), and a governed Genie assistant tested with 33 questions |
-| [07 · Service center analytics on Databricks](07-service-center-databricks-agent/) | Databricks · Lakeflow SDP · Unity Catalog metric views · AI/BI · Genie · DABs | End-to-end lakehouse for a fictitious car service center: medallion pipeline, governed KPIs, a 5-page dashboard and a natural-language assistant |
+| [07 · Workshop operations](07-workshop-operations/) | SQL (relational model, constraints, triggers) · Python · SQLite · Databricks · Lakeflow SDP · metric views · Genie · AI/BI · DABs | The data side of a workshop app: data-quality incidents traced to root cause and enforced as database rules, a migration from a spreadsheet backend validated to the cent with atomic delta sync, capacity planning, and a read-only analytics replica on Databricks |
 
 More projects coming soon.

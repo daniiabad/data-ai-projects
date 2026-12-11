@@ -44,21 +44,21 @@ def arrow(x1, y1, x2, y2, label=""):
         d.text(((x1 + x2) / 2, y1 - 16), label, font=F_S, fill=MUTED, anchor="mm")
 
 
-d.text((40, 40), "Acme Motors service center - data platform architecture", font=F_T, fill=INK)
-d.text((40, 82), "Production path (top) and how this replica simulates it (dashed)", font=F_S, fill=MUTED)
+d.text((40, 40), "Acme Motors workshop - operational system and analytics replica", font=F_T, fill=INK)
+d.text((40, 82), "Top: the operational database is the system of record; analytics get a one-way, read-only copy. Bottom: this replica (dashed)", font=F_S, fill=MUTED)
 
 y = 170
-box(40, y, 250, 120, "Workshop app", "front end\nworkshop users", "#eef2ff", "#4E5185")
-box(350, y, 250, 120, "Operational DB", "operational tables\n(appointments, repairs...)", "#eef2ff", "#4E5185")
-box(660, y, 270, 120, "Incremental export", "change feed\nto the data lake", "#fff4e6", "#E69F00")
-box(990, y, 270, 120, "Auto Loader", "streaming ingest\ninto Unity Catalog", "#fff4e6", "#E69F00")
+box(40, y, 250, 120, "Workshop app", "appointments, repairs,\nstock, invoicing", "#eef2ff", "#4E5185")
+box(350, y, 250, 120, "Operational DB", "system of record\nkeys, checks, audit log", "#eef2ff", "#4E5185")
+box(660, y, 270, 120, "Read-only replica", "incremental, one way\nthe app never writes here", "#fff4e6", "#E69F00")
+box(990, y, 270, 120, "Analytics lakehouse", "Unity Catalog,\nsame tables, typed", "#fff4e6", "#E69F00")
 arrow(290, y + 60, 350, y + 60)
 arrow(600, y + 60, 660, y + 60)
 arrow(930, y + 60, 990, y + 60)
 
 y2 = 400
-box(40, y2, 300, 140, "Synthetic generator", "Python, fixed seed\n~38k visits, ~120k repairs\nmonthly CSV per table", "#f4f4f6", "#5b6478", dashed=True)
-box(400, y2, 260, 140, "UC Volume: landing", "same folder layout as\nthe production export", "#f4f4f6", "#5b6478", dashed=True)
+box(40, y2, 300, 140, "Synthetic generator", "Python, fixed seed\noperational tables,\nmonthly CSV per table", "#f4f4f6", "#5b6478", dashed=True)
+box(400, y2, 260, 140, "UC Volume: landing", "stands in for the\nreplica feed", "#f4f4f6", "#5b6478", dashed=True)
 arrow(340, y2 + 70, 400, y2 + 70, "writes")
 arrow(660, y2 + 70, 720, y2 + 70)
 d.line([(1125, 290), (1125, 350), (790, 350), (790, y2)], fill=LINE, width=4)
