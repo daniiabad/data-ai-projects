@@ -4,7 +4,7 @@ resources:
       name: quality_daily_refresh
       description: >
         Daily refresh: land the next production day (first run = 6-month backfill),
-        refresh the medallion pipeline and (re)create the metric view.
+        refresh the medallion pipeline and (re)create the metric view, then run the KPI checks.
       schedule:
         quartz_cron_expression: "0 0 6 * * ?"   # every day 06:00
         timezone_id: UTC
@@ -40,3 +40,33 @@ resources:
               - ${var.catalog}
               - --schema
               - ${resources.schemas.quality.name}
+
+        - task_key: kpi_checks
+          depends_on:
+            - task_key: create_metric_view
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/checks/kpi_checks.py
+            parameters: [--catalog, "${var.catalog}", --schema, "${resources.schemas.quality.name}"]
+
+    quality_migration_replay:
+      name: quality_migration_replay
+      description: >
+        On demand: replays the migration from the legacy export to the rolling-window platform
+        (daily MERGE accumulation vs INSERT OVERWRITE) and validates it against the source of truth.
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+      tasks:
+        - task_key: replay_migration
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/migration/migrate.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${resources.schemas.quality.name}
+              - --equivalences
+              - ${workspace.file_path}/src/migration/equivalences.csv

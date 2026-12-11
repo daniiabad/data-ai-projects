@@ -1,0 +1,8 @@
+target_column,legacy_export_expr,platform_window_expr,status,evidence
+defect_id,DEF_NO,"regexp_replace(defect_ref, '^DF-', '')",validated,key match 100% on the overlap period
+vin,VEH_ID,vehicle_vin,validated,0 differences
+checkpoint,CHKPT,"CASE gate_code WHEN 'EOL' THEN 'END_OF_LINE' WHEN 'FIN' THEN 'FINAL_INSPECTION' WHEN 'RDT' THEN 'ROAD_TEST' WHEN 'AUD' THEN 'CUSTOMER_AUDIT' END",validated,code list confirmed with both sources
+detected_ts,"to_timestamp(DET_DATE, 'dd/MM/yyyy HH:mm:ss')","from_utc_timestamp(to_timestamp(detected_utc), 'Europe/Berlin')",validated,legacy is local time as text; platform is UTC
+severity,"CASE SEV WHEN 'M' THEN 'Minor' WHEN 'J' THEN 'Major' WHEN 'C' THEN 'Critical' END",initcap(severity_level),validated,0 differences
+origin,ORIG,origin,validated,0 differences
+status,STAT,status,validated,status changes while the vehicle is in the window

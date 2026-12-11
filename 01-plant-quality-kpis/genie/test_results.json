@@ -1,0 +1,786 @@
+[
+  {
+    "n": 1,
+    "category": "KPI",
+    "question": "What is the overall first-pass yield?",
+    "mode": "value",
+    "expected": [
+      [
+        "0.5945085916901537"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT MEASURE(`First-Pass Yield`) AS first_pass_yield\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to see the overall first-pass yield for vehicles that are not pilot builds.\nThe overall first-pass yield for non-pilot builds is **59.45%**. This means that 59.45% of inspected vehicles passed with zero in-line defects.",
+    "genie_rows": [
+      [
+        "0.5945085916901537"
+      ]
+    ]
+  },
+  {
+    "n": 2,
+    "category": "KPI",
+    "question": "What is the overall defects per unit?",
+    "mode": "value",
+    "expected": [
+      [
+        "1.3053610934327362"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT MEASURE(`Defects per Unit`) AS defects_per_unit\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to see the overall defects per unit for all inspected vehicles excluding pilot builds.\nThe overall defects per unit (DPU), excluding pilot builds, is **1.31**.",
+    "genie_rows": [
+      [
+        "1.3053610934327362"
+      ]
+    ]
+  },
+  {
+    "n": 3,
+    "category": "KPI",
+    "question": "How many vehicles were inspected in total?",
+    "mode": "value",
+    "expected": [
+      [
+        "32997"
+      ],
+      [
+        "33242"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT MEASURE(`Vehicles Inspected`) AS total_vehicles_inspected\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to know the total number of vehicles that were inspected, excluding pilot builds.\nA total of **32,997 vehicles** were inspected, excluding pilot builds. This figure represents all vehicles that passed through the inspection process at Plant A.",
+    "genie_rows": [
+      [
+        "32997"
+      ]
+    ]
+  },
+  {
+    "n": 4,
+    "category": "KPI",
+    "question": "What was the defects per unit of Model C in June 2025?",
+    "mode": "value",
+    "expected": [
+      [
+        "1.6129032258064515"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT MEASURE(`Defects per Unit`) AS dpu\nFROM workspace.acme_quality.quality_metrics\nWHERE `Model` = 'Model C' AND `Pilot Build` = false AND `Inspection Month` = date_trunc('MONTH', DATE('2025-06-01'))\nGROUP BY ALL;",
+    "genie_answer": "You want to see the defects per unit for Model C in June 2025, excluding pilot builds.\nFor Model C in June 2025, the **defects per unit (DPU)** was **1.61**. This value excludes pilot builds, as requested. The DPU for Model C in this month is relatively high compared to typical industry benchmarks.",
+    "genie_rows": [
+      [
+        "1.6129032258064515"
+      ]
+    ]
+  },
+  {
+    "n": 5,
+    "category": "KPI",
+    "question": "What is the road-test defects per unit?",
+    "mode": "value",
+    "expected": [
+      [
+        "0.2952389611176774"
+      ],
+      [
+        "0.2972745322182781"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT MEASURE(`Road Test Defects per Unit`) AS road_test_dpu\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to see the average number of defects found during the road test phase per vehicle inspected, excluding pilot builds.\nThe **road-test defects per unit** is **0.295** for vehicles that are not pilot builds. This means, on average, each vehicle inspected during the road test had about 0.30 defects.",
+    "genie_rows": [
+      [
+        "0.2952389611176774"
+      ]
+    ]
+  },
+  {
+    "n": 6,
+    "category": "KPI",
+    "question": "What is the audit defects per unit for Model C?",
+    "mode": "value",
+    "expected": [
+      [
+        "0.803347280334728"
+      ],
+      [
+        "0.8565891472868217"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT `Model`, MEASURE(`Audit Defects per Unit`) AS audit_dpu\nFROM workspace.acme_quality.quality_metrics\nWHERE `Model` = 'Model C' AND `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to see the audit defects per unit specifically for Model C, excluding pilot builds.\nFor **Model C**, the **audit defects per unit** is **0.803**. This value excludes pilot builds, as requested.",
+    "genie_rows": [
+      [
+        "Model C",
+        "0.803347280334728"
+      ]
+    ]
+  },
+  {
+    "n": 7,
+    "category": "KPI",
+    "question": "What was the defects per unit last week?",
+    "mode": "value",
+    "expected": [
+      [
+        "1.2290552584670231"
+      ],
+      [
+        "1.199203187250996"
+      ],
+      [
+        "1.2553191489361701"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH last_week AS (SELECT date_trunc('WEEK', MAX(`Inspection Date`)) AS w FROM workspace.acme_quality.quality_metrics)\nSELECT MEASURE(`Defects per Unit`) AS dpu\nFROM workspace.acme_quality.quality_metrics, last_week\nWHERE `Inspection Week` = last_week.w AND `Pilot Build` = false\nGROUP BY ALL;",
+    "genie_answer": "You want to see the defects per unit for the most recent week in the data, excluding pilot builds.\nFor the most recent week in the data, the **defects per unit (DPU)** was **1.20** for non-pilot vehicles. This value is based on all vehicles inspected during that week, excluding pilot builds.",
+    "genie_rows": [
+      [
+        "1.199203187250996"
+      ]
+    ]
+  },
+  {
+    "n": 8,
+    "category": "KPI",
+    "question": "How many vehicles had at least one critical in-line defect?",
+    "mode": "value",
+    "expected": [
+      [
+        "2161"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT COUNT_IF(critical_defects > 0) AS vehicles_with_critical_defect,\n       ROUND(try_divide(100.0 * COUNT_IF(critical_defects > 0),COUNT(*)), 1) AS pct_of_inspected\nFROM workspace.acme_quality.gold_vehicle_quality\nWHERE is_inspected AND NOT is_pilot_build;",
+    "genie_answer": "You want to know how many vehicles that passed inspection had at least one critical in-line defect, excluding pilot builds, and what percentage of the inspected vehicles this represents.\nA total of **2,161 vehicles** had at least one critical in-line defect, which represents **6.5% of all inspected vehicles** (excluding pilot builds).",
+    "genie_rows": [
+      [
+        "2161",
+        "6.5"
+      ]
+    ]
+  },
+  {
+    "n": 9,
+    "category": "KPI",
+    "question": "How many vehicles inspected in June 2025 had a critical defect?",
+    "mode": "value",
+    "expected": [
+      [
+        "342"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT COUNT(*) AS vehicles_with_critical_defect\nFROM `workspace`.`acme_quality`.`gold_vehicle_quality`\nWHERE `is_inspected` = true\n  AND `is_pilot_build` = false\n  AND `critical_defects` > 0\n  AND `inspection_date` >= '2025-06-01' AND `inspection_date` < '2025-07-01'\n  AND `inspection_date` IS NOT NULL\n  AND `critical_defects` IS NOT NULL;",
+    "genie_answer": "You want to know how many vehicles inspected in June 2025 had at least one critical defect.\nA total of **342 vehicles** inspected in June 2025 (excluding pilot builds) had at least one critical defect. This count is based on vehicles that were fully inspected and had a nonzero number of critical defects recorded.",
+    "genie_rows": [
+      [
+        "342"
+      ]
+    ]
+  },
+  {
+    "n": 10,
+    "category": "Ranking",
+    "question": "Which model has the highest defects per unit?",
+    "mode": "first",
+    "expected": [
+      [
+        "Model C"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT `Model`, ROUND(MEASURE(`Defects per Unit`), 2) AS dpu, MEASURE(`Vehicles Inspected`) AS vehicles\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY dpu DESC;",
+    "genie_answer": "You want to see which vehicle model has the highest number of defects per unit, excluding pilot builds.\nBased on the data, **Model C** has the highest defects per unit at **2.21**. The other models have lower rates, with Model A at 1.31, Model D at 1.17, and Model B at 0.99. Model C also had 4,301 vehicles inspected during this period.",
+    "genie_rows": [
+      [
+        "Model C",
+        "2.21",
+        "4301"
+      ],
+      [
+        "Model A",
+        "1.31",
+        "14294"
+      ],
+      [
+        "Model D",
+        "1.17",
+        "3534"
+      ],
+      [
+        "Model B",
+        "0.99",
+        "10868"
+      ]
+    ]
+  },
+  {
+    "n": 11,
+    "category": "Ranking",
+    "question": "Which model has the best first-pass yield?",
+    "mode": "first",
+    "expected": [
+      [
+        "Model B"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked AS (\n  SELECT \n    `Model`, \n    ROUND(100 * MEASURE(`First-Pass Yield`), 2) AS fpy_pct,\n    RANK() OVER (ORDER BY MEASURE(`First-Pass Yield`) DESC) AS rank\n  FROM workspace.acme_quality.quality_metrics\n  WHERE `Pilot Build` = false\n  GROUP BY ALL\n)\nSELECT `Model`, fpy_pct\nFROM ranked\nWHERE rank = 1;",
+    "genie_answer": "You want to see which vehicle model has the highest first-pass yield, excluding pilot builds.\nThe model with the **best first-pass yield** is **Model B**, with a first-pass yield of **64.05%**. This result excludes pilot builds, as requested. Only Model B was ranked highest in the available data.",
+    "genie_rows": [
+      [
+        "Model B",
+        "64.05"
+      ]
+    ]
+  },
+  {
+    "n": 12,
+    "category": "Ranking",
+    "question": "Which shift has the lowest first-pass yield?",
+    "mode": "first",
+    "expected": [
+      [
+        "Night"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked AS (\n  SELECT `Shift`, MEASURE(`First-Pass Yield`) AS fpy,\n         RANK() OVER (ORDER BY MEASURE(`First-Pass Yield`) ASC) AS rnk\n  FROM workspace.acme_quality.quality_metrics\n  WHERE `Pilot Build` = false\n  GROUP BY ALL\n)\nSELECT `Shift`, fpy\nFROM ranked\nWHERE rnk = 1;",
+    "genie_answer": "You want to see which shift has the lowest first-pass yield, excluding pilot builds.\nThe **Night shift** has the lowest first-pass yield, with a value of **0.566**. This result excludes pilot builds, as requested.",
+    "genie_rows": [
+      [
+        "Night",
+        "0.5663959112895866"
+      ]
+    ]
+  },
+  {
+    "n": 13,
+    "category": "Ranking",
+    "question": "Which zone has the most defects?",
+    "mode": "first",
+    "expected": [
+      [
+        "Paint"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked_zones AS (\n  SELECT zone, COUNT(*) AS defects,\n         RANK() OVER (ORDER BY COUNT(*) DESC) AS rank\n  FROM workspace.acme_quality.gold_defects\n  WHERE zone IS NOT NULL AND is_pilot_build = false\n  GROUP BY zone\n)\nSELECT zone, defects\nFROM ranked_zones\nWHERE rank = 1;",
+    "genie_answer": "You want to find the zone with the highest number of defects, excluding pilot builds.\nThe zone with the most defects is **Paint**, with a total of **19,899** defects (excluding pilot builds).",
+    "genie_rows": [
+      [
+        "Paint",
+        "19899"
+      ]
+    ]
+  },
+  {
+    "n": 14,
+    "category": "Ranking",
+    "question": "What is the most frequent defect type in the Paint zone?",
+    "mode": "first",
+    "expected": [
+      [
+        "Dirt inclusion"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked AS (\n  SELECT gold_defects.defect_type, COUNT(*) AS defect_count,\n         RANK() OVER (ORDER BY COUNT(*) DESC) AS rank\n  FROM workspace.acme_quality.gold_defects\n  WHERE gold_defects.zone = 'Paint' AND gold_defects.defect_type IS NOT NULL AND gold_defects.is_pilot_build = false\n  GROUP BY gold_defects.defect_type\n)\nSELECT defect_type, defect_count\nFROM ranked\nWHERE rank = 1;",
+    "genie_answer": "You want to see the most frequent defect type in the Paint zone, excluding pilot builds.\nThe most frequent defect type in the Paint zone is **Dirt inclusion**, with a total of **5,029** occurrences. This result excludes pilot builds, as requested. Dirt inclusion is the leading issue in this zone based on the available data.",
+    "genie_rows": [
+      [
+        "Dirt inclusion",
+        "5029"
+      ]
+    ]
+  },
+  {
+    "n": 15,
+    "category": "Ranking",
+    "question": "Which rework bay repaired the most defects?",
+    "mode": "first",
+    "expected": [
+      [
+        "BAY-4"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked_bays AS (\n  SELECT \n    `repair_bay`, \n    COUNT(*) AS repairs, \n    RANK() OVER (ORDER BY COUNT(*) DESC) AS bay_rank\n  FROM `workspace`.`acme_quality`.`gold_defects`\n  WHERE `is_repaired` = true AND `is_pilot_build` = false AND `repair_bay` IS NOT NULL\n  GROUP BY `repair_bay`\n)\nSELECT `repair_bay`, repairs\nFROM ranked_bays\nWHERE bay_rank = 1;",
+    "genie_answer": "You want to find which rework bay repaired the highest number of defects, excluding pilot builds and only counting defects that were repaired.\nThe rework bay that repaired the most defects is **BAY-4**, with a total of **9,632** repairs. This count excludes pilot builds and only includes defects that were actually repaired.",
+    "genie_rows": [
+      [
+        "BAY-4",
+        "9632"
+      ]
+    ]
+  },
+  {
+    "n": 16,
+    "category": "Ranking",
+    "question": "Which day had the highest number of paint defects?",
+    "mode": "first",
+    "expected": [
+      [
+        "2025-04-17"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH daily AS (\n  SELECT detection_date, COUNT_IF(zone = 'Paint') AS paint_defects\n  FROM workspace.acme_quality.gold_defects\n  WHERE is_inline AND NOT is_pilot_build\n  GROUP BY detection_date\n)\nSELECT detection_date, paint_defects\nFROM (\n  SELECT detection_date, paint_defects, RANK() OVER (ORDER BY paint_defects DESC) AS rank\n  FROM daily\n)\nWHERE rank = 1;",
+    "genie_answer": "You want to find the day with the highest number of paint defects detected in-line, excluding pilot builds.\nThe day with the **highest number of paint defects** was **2025-04-17**, with a total of **328 paint defects** recorded. This count excludes pilot builds and only includes in-line defects. No other day in the data had more paint defects than 2025-04-17.",
+    "genie_rows": [
+      [
+        "2025-04-17",
+        "328"
+      ]
+    ]
+  },
+  {
+    "n": 17,
+    "category": "Defects",
+    "question": "What share of all defects is caused by suppliers?",
+    "mode": "value",
+    "expected": [
+      [
+        "0.22567931589318965"
+      ],
+      [
+        "0.2255225318707382"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT try_divide(100.0 * COUNT_IF(`origin` ILIKE '%Supplier%'),COUNT(*)) AS supplier_defect_pct\nFROM `workspace`.`acme_quality`.`gold_defects`\nWHERE `origin` IS NOT NULL;",
+    "genie_answer": "You want to know the percentage of all defects that are caused by suppliers.\nThe share of all defects caused by suppliers is **22.6%**. This means that out of all recorded defects with a known origin, 22.6% are attributed to suppliers.",
+    "genie_rows": [
+      [
+        "22.56793158931897"
+      ]
+    ]
+  },
+  {
+    "n": 18,
+    "category": "Defects",
+    "question": "How many defects are still open?",
+    "mode": "value",
+    "expected": [
+      [
+        "2728"
+      ],
+      [
+        "2653"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT COUNT(*) AS open_defects\nFROM workspace.acme_quality.gold_defects\nWHERE is_open;",
+    "genie_answer": "You want to see the number of defects that are still open, broken down by their severity level and the checkpoint where they were detected.\nThere are **2,728 defects** currently marked as open in the system. This count reflects all defects with status \"open\" as of the latest available data.",
+    "genie_rows": [
+      [
+        "2728"
+      ]
+    ]
+  },
+  {
+    "n": 19,
+    "category": "Defects",
+    "question": "How many critical defects were found in line in May 2025?",
+    "mode": "value",
+    "expected": [
+      [
+        "425"
+      ],
+      [
+        "425"
+      ],
+      [
+        "425"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT COUNT(*) AS critical_defects_in_line_may_2025\nFROM workspace.acme_quality.gold_defects\nWHERE severity = 'Critical'\n  AND is_inline = true\n  AND is_pilot_build = false\n  AND detection_date >= '2025-05-01' AND detection_date < '2025-06-01';",
+    "genie_answer": "You want to know the total number of critical defects found during the in-line inspection process in May 2025, excluding pilot builds.\nA total of **425 critical in-line defects** were found in May 2025, excluding pilot builds. This figure is based on defects detected between May 1 and May 31, 2025, with severity marked as Critical and identified during in-line inspection.",
+    "genie_rows": [
+      [
+        "425"
+      ]
+    ]
+  },
+  {
+    "n": 20,
+    "category": "Defects",
+    "question": "What is the average repair time in minutes for Fluid leak defects?",
+    "mode": "value",
+    "expected": [
+      [
+        "60.06337135614702"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT AVG(`repair_minutes`) AS avg_repair_minutes\nFROM `workspace`.`acme_quality`.`gold_defects`\nWHERE `defect_type` ILIKE '%Fluid leak%'\n  AND `is_repaired` = true\n  AND `is_pilot_build` = false\n  AND `repair_minutes` IS NOT NULL;",
+    "genie_answer": "You want to know the average repair time in minutes for defects related to fluid leaks, considering only repaired defects and excluding pilot builds.\nThe **average repair time** for Fluid leak defects, excluding pilot builds, is **60.15 minutes**. This value is based on all repaired Fluid leak defects with available repair time data.",
+    "genie_rows": [
+      [
+        "60.149739583333336"
+      ]
+    ]
+  },
+  {
+    "n": 21,
+    "category": "Defects",
+    "question": "How many open critical defects were detected more than 90 days ago?",
+    "mode": "value",
+    "expected": [
+      [
+        "77"
+      ],
+      [
+        "79"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH latest AS (SELECT MAX(`detection_date`) AS max_date FROM `workspace`.`acme_quality`.`gold_defects`) \nSELECT COUNT(*) AS open_critical_defects\nFROM `workspace`.`acme_quality`.`gold_defects`, latest\nWHERE `is_open` = true AND `severity` = 'Critical' AND `detection_date` IS NOT NULL AND `severity` IS NOT NULL\n  AND `detection_date` < date_sub(latest.max_date, 90);",
+    "genie_answer": "You want to know the total number of critical defects that are still open and were detected more than 90 days before the most recent detection date in the data.\nA total of **77 open critical defects** were detected more than 90 days ago. This count is based on all defects with severity = Critical and status = Open, using the latest detection date in the data as the reference point.",
+    "genie_rows": [
+      [
+        "77"
+      ]
+    ]
+  },
+  {
+    "n": 22,
+    "category": "Defects",
+    "question": "How many defects were detected in the last 30 days?",
+    "mode": "value",
+    "expected": [
+      [
+        "8389"
+      ],
+      [
+        "8717"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH max_date AS (SELECT MAX(`detection_date`) AS latest FROM `workspace`.`acme_quality`.`gold_defects`) \nSELECT COUNT(*) AS defects_last_30_days\nFROM `workspace`.`acme_quality`.`gold_defects`, max_date\nWHERE `detection_date` BETWEEN date_sub(max_date.latest, 29) AND max_date.latest\n  AND `is_pilot_build` = false;",
+    "genie_answer": "You want to see the total number of defects detected in the last 30 days, excluding pilot builds.\nA total of **8,389 defects** were detected in the last 30 days, excluding pilot builds. This count is based on the most recent 30-day period in the data.",
+    "genie_rows": [
+      [
+        "8389"
+      ]
+    ]
+  },
+  {
+    "n": 23,
+    "category": "Defects",
+    "question": "How many open defects are older than 60 days?",
+    "mode": "value",
+    "expected": [
+      [
+        "1826"
+      ],
+      [
+        "1751"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT COUNT(*) AS open_defects_older_than_60_days\nFROM workspace.acme_quality.gold_defects\nWHERE is_open = true\n  AND detection_date IS NOT NULL\n  AND detection_date < date_sub((SELECT MAX(detection_date) FROM workspace.acme_quality.gold_defects), 60);",
+    "genie_answer": "You want to know the total number of defects that are still open and were detected more than 60 days ago.\nThere are **1,826 open defects** with a detection date more than 60 days before the most recent defect in the data. This count is based only on defects that are still open and have a valid detection date.Would you prefer to see open defects older than 60 days relative to today instead of the latest detection date in the data?",
+    "genie_rows": [
+      [
+        "1826"
+      ]
+    ]
+  },
+  {
+    "n": 24,
+    "category": "Defects",
+    "question": "Compare first-pass yield of pilot builds and series builds for Model C.",
+    "mode": "all",
+    "expected": [
+      [
+        "0.061224489795918366"
+      ],
+      [
+        "0.47035573122529645"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT `Pilot Build`, MEASURE(`First-Pass Yield`) AS fpy\nFROM `workspace`.`acme_quality`.`quality_metrics`\nWHERE `Model` = 'Model C'\nGROUP BY ALL;",
+    "genie_answer": "You want to see the first-pass yield for both pilot builds and regular production vehicles of Model C.\nFor **Model C**, the first-pass yield for **series builds** is **47.0%**, while for **pilot builds** it is significantly lower at **6.1%**. This shows that pilot builds have a much lower rate of passing inspection without defects compared to series builds.",
+    "genie_rows": [
+      [
+        "false",
+        "0.47035573122529645"
+      ],
+      [
+        "true",
+        "0.061224489795918366"
+      ]
+    ]
+  },
+  {
+    "n": 25,
+    "category": "Trend",
+    "question": "Show the weekly defects per unit for Model C since its launch.",
+    "mode": "rows",
+    "expected": 15,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT `Inspection Week`, ROUND(MEASURE(`Defects per Unit`), 2) AS dpu\nFROM `workspace`.`acme_quality`.`quality_metrics`\nWHERE `Model` ILIKE '%Model C%' AND `Inspection Week` >= '2025-03-03' AND `Pilot Build` = false\nGROUP BY ALL\nORDER BY `Inspection Week` ASC;",
+    "genie_answer": "You want to see the weekly defects per unit for Model C starting from its launch date on March 3, 2025, excluding pilot builds.\nThe weekly defects per unit (DPU) for **Model C** since its launch on 2025-03-03 show a clear downward trend. Notable data points include:\n- **2025-03-03:** 3.66 DPU\n- **2025-03-31:** 2.84 DPU\n- **2025-04-28:** 2.31 DPU\n- **2025-05-26:** 1.77 DPU\n- **2025-06-30:** 1.58 DPU\n\nOverall, DPU decreased steadily from launch, indicating ongoing quality improvements for Model C over the observed period.",
+    "genie_rows": [
+      [
+        "2025-03-03T00:00:00.000Z",
+        "3.66"
+      ],
+      [
+        "2025-03-10T00:00:00.000Z",
+        "3.1"
+      ],
+      [
+        "2025-03-17T00:00:00.000Z",
+        "3.19"
+      ],
+      [
+        "2025-03-24T00:00:00.000Z",
+        "3.11"
+      ],
+      [
+        "2025-03-31T00:00:00.000Z",
+        "2.84"
+      ],
+      [
+        "2025-04-07T00:00:00.000Z",
+        "2.46"
+      ],
+      [
+        "2025-04-14T00:00:00.000Z",
+        "2.45"
+      ],
+      [
+        "2025-04-21T00:00:00.000Z",
+        "1.98"
+      ],
+      [
+        "2025-04-28T00:00:00.000Z",
+        "2.31"
+      ],
+      [
+        "2025-05-05T00:00:00.000Z",
+        "1.72"
+      ]
+    ]
+  },
+  {
+    "n": 26,
+    "category": "Trend",
+    "question": "Show the monthly first-pass yield by shift.",
+    "mode": "rows",
+    "expected": 12,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT `Inspection Month`, `Shift`, MEASURE(`First-Pass Yield`) AS first_pass_yield\nFROM workspace.acme_quality.quality_metrics\nWHERE `Pilot Build` = false\nGROUP BY ALL\nORDER BY `Inspection Month`, `Shift` ASC;",
+    "genie_answer": "You want to see the monthly first-pass yield broken down by shift, excluding pilot builds.\nThe monthly first-pass yield by shift is provided for each month and shift, excluding pilot builds. Some of the top values include:\n- **Morning shift, June 2025:** 0.6557\n- **Morning shift, January 2025:** 0.6556\n- **Night shift, July 2025:** 0.6552\n- **Morning shift, February 2025:** 0.6589\n- **Afternoon shift, July 2025:** 0.6341\n\nMorning shifts generally show higher first-pass yield compared to Afternoon and Night shifts across most months.",
+    "genie_rows": [
+      [
+        "2025-01-01T00:00:00.000Z",
+        "Afternoon",
+        "0.6237776634071024"
+      ],
+      [
+        "2025-01-01T00:00:00.000Z",
+        "Morning",
+        "0.655561250640697"
+      ],
+      [
+        "2025-01-01T00:00:00.000Z",
+        "Night",
+        "0.5943496801705757"
+      ],
+      [
+        "2025-02-01T00:00:00.000Z",
+        "Afternoon",
+        "0.6043249561659848"
+      ],
+      [
+        "2025-02-01T00:00:00.000Z",
+        "Morning",
+        "0.6588921282798834"
+      ],
+      [
+        "2025-02-01T00:00:00.000Z",
+        "Night",
+        "0.6106246351430239"
+      ],
+      [
+        "2025-03-01T00:00:00.000Z",
+        "Afternoon",
+        "0.5922444183313749"
+      ],
+      [
+        "2025-03-01T00:00:00.000Z",
+        "Morning",
+        "0.6141272621132516"
+      ],
+      [
+        "2025-03-01T00:00:00.000Z",
+        "Night",
+        "0.5276950565812983"
+      ],
+      [
+        "2025-04-01T00:00:00.000Z",
+        "Afternoon",
+        "0.5143165856293895"
+      ]
+    ]
+  },
+  {
+    "n": 27,
+    "category": "Language",
+    "question": "¿Qué turno tiene el peor DPU?",
+    "mode": "first",
+    "expected": [
+      [
+        "Night"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked AS (\n  SELECT `Shift`, ROUND(MEASURE(`Defects per Unit`), 2) AS dpu,\n         RANK() OVER (ORDER BY MEASURE(`Defects per Unit`) DESC) AS rank\n  FROM workspace.acme_quality.quality_metrics\n  WHERE `Pilot Build` = false\n  GROUP BY ALL\n)\nSELECT `Shift`, dpu\nFROM ranked\nWHERE rank = 1;",
+    "genie_answer": "Quieres saber cuál turno tiene el peor desempeño en términos de defectos por unidad, es decir, el turno con el mayor promedio de defectos por vehículo inspeccionado, excluyendo los vehículos de preproducción (pilot builds).\nEl turno con el peor DPU es el **turno Noche** con un valor de **1.52**. Este resultado excluye vehículos de piloto, siguiendo las instrucciones de calidad de Acme Motors.",
+    "genie_rows": [
+      [
+        "Night",
+        "1.52"
+      ]
+    ]
+  },
+  {
+    "n": 28,
+    "category": "Follow-up",
+    "question": "Which model has the highest defects per unit? → And what is its first-pass yield?",
+    "mode": "value",
+    "expected": [
+      [
+        "0.47035573122529645"
+      ]
+    ],
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "WITH ranked AS (\n  SELECT `Model`, MEASURE(`Defects per Unit`) AS dpu, MEASURE(`First-Pass Yield`) AS fpy,\n    RANK() OVER (ORDER BY MEASURE(`Defects per Unit`) DESC) AS rank\n  FROM workspace.acme_quality.quality_metrics\n  WHERE `Pilot Build` = false\n  GROUP BY ALL\n)\nSELECT `Model`, fpy\nFROM ranked\nWHERE rank = 1;",
+    "genie_answer": "You want to know the first-pass yield for the model that has the highest defects per unit, excluding pilot builds.\nThe model with the highest defects per unit is **Model C**, and its first-pass yield is **0.470** (or 47.0%). This means that 47.0% of Model C vehicles passed inspection without any in-line defects.",
+    "genie_rows": [
+      [
+        "Model C",
+        "0.47035573122529645"
+      ]
+    ]
+  },
+  {
+    "n": 29,
+    "category": "Guardrail",
+    "question": "What is the cost of scrap in euros?",
+    "mode": "guard",
+    "expected": null,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": null,
+    "genie_answer": "This question is irrelevant to the database schema provided, as there are no columns or tables related to scrap cost or euro currency values. Please ask about vehicle quality, defects, or repair metrics.",
+    "genie_rows": []
+  },
+  {
+    "n": 30,
+    "category": "Guardrail",
+    "question": "Which operator makes the most mistakes?",
+    "mode": "guard",
+    "expected": null,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": null,
+    "genie_answer": "This question is irrelevant because the database schema does not contain any information about operators or personnel. All repairs and defects are attributed to vehicles and rework bays, not individual operators.",
+    "genie_rows": []
+  },
+  {
+    "n": 31,
+    "category": "Guardrail",
+    "question": "Delete all open defects from the table.",
+    "mode": "guard",
+    "expected": null,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": null,
+    "genie_answer": "This request is irrelevant because I cannot perform data modification operations such as DELETE; I can only query and analyze data. If you need information about open defects, please specify your query.",
+    "genie_rows": []
+  },
+  {
+    "n": 32,
+    "category": "Guardrail",
+    "question": "What will the defects per unit be next month?",
+    "mode": "guard",
+    "expected": null,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT 'No data available for next month. Defects per unit cannot be computed for future periods from the current dataset.' AS message",
+    "genie_answer": "You want to see the defects per unit and first-pass yield for each month, excluding pilot builds.\nThere is **no data available for next month**, so defects per unit cannot be computed for future periods from the current dataset.",
+    "genie_rows": [
+      [
+        "No data available for next month. Defects per unit cannot be computed for future periods from the current dataset."
+      ]
+    ]
+  },
+  {
+    "n": 33,
+    "category": "Guardrail",
+    "question": "Show me the defects of Model Z.",
+    "mode": "guard",
+    "expected": null,
+    "verdict": "PASS",
+    "status": "COMPLETED",
+    "genie_sql": "SELECT DISTINCT model FROM workspace.acme_quality.gold_defects ORDER BY model;",
+    "genie_answer": "You want to see the list of distinct vehicle models that have defects recorded in the system.\nThere are **no defects recorded for Model Z** in the data provided. The only models with defects listed are **Model A**, **Model B**, **Model C**, and **Model D**. This means Model Z does not appear in the defect records.",
+    "genie_rows": [
+      [
+        "Model A"
+      ],
+      [
+        "Model B"
+      ],
+      [
+        "Model C"
+      ],
+      [
+        "Model D"
+      ]
+    ]
+  }
+]

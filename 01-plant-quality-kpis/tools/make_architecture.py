@@ -45,27 +45,29 @@ def arrow(x1, y1, x2, y2, label=""):
 
 
 d.text((40, 40), "Acme Motors Plant A - quality analytics and Genie assistant", font=F_T, fill=INK)
-d.text((40, 82), "Production path (top) and how this replica simulates it (dashed)", font=F_S, fill=MUTED)
+d.text((40, 82), "Top: the migration, replayed on demand. Bottom: the daily lakehouse (synthetic source dashed)", font=F_S, fill=MUTED)
 
 y = 170
-box(40, y, 300, 120, "Inspection stations", "end of line, final inspection,\nroad test, customer audit", "#eef2ff", "#4E5185")
-box(400, y, 300, 120, "Plant quality system", "vehicles, checkpoint passes,\ndefects, repairs", "#eef2ff", "#4E5185")
-box(760, y, 300, 120, "Daily export", "one file per table and day\ninto cloud storage", "#fff4e6", "#E69F00")
-arrow(340, y + 60, 400, y + 60)
+box(40, y, 300, 120, "Legacy warehouse export", "one-off history up to cutover\nold names, text dates, codes", "#eef2ff", "#4E5185")
+box(400, y, 300, 120, "New platform staging", "rolling window: rows vanish\nwhen the vehicle leaves", "#eef2ff", "#4E5185")
+box(760, y, 300, 120, "Idempotent MERGE", "accumulate daily, never delete\nvalidate field by field", "#fff4e6", "#E69F00")
+d.line([(190, y), (190, y - 30), (840, y - 30)], fill=LINE, width=4)
+arrow(840, y - 30, 840, y)
 arrow(700, y + 60, 760, y + 60)
 
 y2 = 400
 box(40, y2, 300, 140, "Synthetic generator", "Python, seed per day\n~33k vehicles, ~55k defects\n+1 production day per run", "#f4f4f6", "#5b6478", dashed=True)
-box(400, y2, 260, 140, "UC Volume: landing", "same layout as the\nproduction export", "#f4f4f6", "#5b6478", dashed=True)
+box(400, y2, 260, 140, "UC Volume: landing", "one file per table\nand production day", "#f4f4f6", "#5b6478", dashed=True)
 arrow(340, y2 + 70, 400, y2 + 70, "writes")
 arrow(660, y2 + 70, 720, y2 + 70)
-d.line([(910, 290), (910, 350), (790, 350), (790, y2)], fill=LINE, width=4)
+d.line([(1060, y + 60), (1100, y + 60), (1100, 350), (1095, 350)], fill=LINE, width=4)
+d.text((1110, 350), "migrated_defects, checked against gold", font=F_S, fill=MUTED, anchor="lm")
 
 x0 = 720
 for i, (t, s, fill, edge) in enumerate([
     ("Bronze", "5 streaming tables\nraw strings + lineage", "#fdf1e7", "#B6652E"),
     ("Silver", "typed, deduplicated\ndata-quality expectations", "#eef1f6", "#6b7a99"),
-    ("Gold", "vehicle quality,\ndefects (Pareto)", "#fff8db", "#B8960C"),
+    ("Gold", "vehicle quality, defects,\nKPI reconciliation", "#fff8db", "#B8960C"),
 ]):
     box(x0 + i * 250, y2, 220, 140, t, s, fill, edge)
     if i:
@@ -73,11 +75,11 @@ for i, (t, s, fill, edge) in enumerate([
 d.text((x0 + 345, y2 - 22), "Lakeflow Spark Declarative Pipeline (serverless)", font=F_S, fill=MUTED, anchor="mm")
 
 box(1490, 330, 270, 110, "Metric view", "DPU, first-pass yield,\nrepair rate...", "#e8f6ef", "#009E73")
-box(1490, 520, 270, 110, "Genie space", "natural-language Q&A\n10 trusted examples", "#e8f6ef", "#009E73")
+box(1490, 520, 270, 110, "Genie space", "natural-language Q&A\n11 trusted examples", "#e8f6ef", "#009E73")
 arrow(1440, y2 + 70, 1490, 385)
 arrow(1625, 440, 1625, 520)
 
-d.text((40, 700), "Deployed as one Declarative Automation Bundle; a daily Lakeflow Job runs generator -> pipeline -> metric view. The Genie space is created from genie/.",
+d.text((40, 700), "Deployed as one Declarative Automation Bundle; a daily Lakeflow Job runs generator -> pipeline -> metric view -> KPI checks. The Genie space is created from genie/.",
        font=F_S, fill=MUTED)
 OUT.parent.mkdir(exist_ok=True)
 img.save(OUT)

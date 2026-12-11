@@ -1,0 +1,7 @@
+lesson,variant,median_s,rows_returned
+Compute the KPI from raw facts at query time vs read the vehicle-grain gold table,raw facts,4.8,157
+Compute the KPI from raw facts at query time vs read the vehicle-grain gold table,gold table,4.29,157
+Look up a value row by row (correlated subquery) vs compute it once with a window,row by row,5.89,55313
+Look up a value row by row (correlated subquery) vs compute it once with a window,window,6.68,55313
+Bring every row to the client and aggregate there vs aggregate in the warehouse,all rows to client,15.19,55313
+Bring every row to the client and aggregate there vs aggregate in the warehouse,aggregate in SQL,4.46,8

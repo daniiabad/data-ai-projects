@@ -128,7 +128,10 @@ def generate_day(day, seed=42, vehicles_per_day=260):
                 if zone != "Paint" and paint_boost > 1 and rng.random() < 0.5:
                     continue  # during the incident the extra volume is mostly paint
                 sev = rng.choices(["Minor", "Major", "Critical"], sev_w)[0]
-                det = clock + dt.timedelta(minutes=rng.randint(1, 15))
+                lag = rng.randint(1, 15)
+                # ~1 in 15 defects is logged by the station in the same second as the pass
+                # (traceability checks): the edge case behind a `<` vs `<=` KPI bug.
+                det = clock + dt.timedelta(minutes=lag if lag > 1 else 0)
                 did = f"F{len(defects) + 1:06d}-{day:%y%m%d}"
                 status = rng.choices(["Repaired", "Accepted", "Open"], [88, 7, 5])[0]
                 defects.append({"defect_id": did, "vin": v, "defect_code": f"D{c + 1:03d}", "detected_at": cp,
