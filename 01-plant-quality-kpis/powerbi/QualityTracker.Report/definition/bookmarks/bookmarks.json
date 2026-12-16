@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "3bc2837d9d95217fb32e",
+      "displayName": "Pareto RFT",
+      "children": [
+        "432875dc6487eadbca45",
+        "ce4fd7e2f8617b3e354e"
+      ]
+    },
+    {
+      "name": "4d6cfa30d3a65c96b62f",
+      "displayName": "Pareto DPU",
+      "children": [
+        "7489795cacf024955d9c",
+        "b7e84e591d2ca2a08733"
+      ]
+    },
+    {
+      "name": "60a15053175e667003a5",
+      "displayName": "Vista DPU",
+      "children": [
+        "37c1b590ce0013c291c2",
+        "3adfc5af006000091012",
+        "a162ab858065330e3be1"
+      ]
+    },
+    {
+      "name": "950e246e088b9e3a07e6",
+      "displayName": "Vista RFT",
+      "children": [
+        "a7bdbb21b1e9c0098124",
+        "4e2cf6fbb535625caaad",
+        "2d8cccaa15ec0a50a33b"
+      ]
+    },
+    {
+      "name": "e7a1b3c5d9f24680a1b3"
+    },
+    {
+      "name": "f8b2c4d6e0a35791b2c4"
+    }
+  ]
+}

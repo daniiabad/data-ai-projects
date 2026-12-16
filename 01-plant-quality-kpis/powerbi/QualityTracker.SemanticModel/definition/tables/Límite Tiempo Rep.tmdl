@@ -1,0 +1,27 @@
+table 'Límite Tiempo Rep'
+	lineageTag: 7661be99-c9c4-4dbd-a72a-88a2ac8d0747
+
+	measure 'Límite Tiempo Rep Value' = SELECTEDVALUE('Límite Tiempo Rep'[Límite Tiempo Rep], 0)
+		formatString: 0
+		displayFolder: Auxiliares
+		lineageTag: 81c8cb7b-23b0-4ed2-82a7-a8bcd0de3899
+
+	column 'Límite Tiempo Rep'
+		formatString: 0
+		lineageTag: 32acc9f1-dffa-480b-b279-774c29463f96
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Límite Tiempo Rep' = calculated
+		mode: import
+		source = GENERATESERIES(0, 1000, 1)
+
+	annotation PBI_Id = c7662af9dd1c4536b061387e7f13d1ce
+

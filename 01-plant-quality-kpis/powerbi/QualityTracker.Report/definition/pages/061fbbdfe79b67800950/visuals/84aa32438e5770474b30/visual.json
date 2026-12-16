@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "84aa32438e5770474b30",
+  "position": {
+    "x": 60,
+    "y": 540,
+    "z": 22000,
+    "height": 540,
+    "width": 2880,
+    "tabOrder": 27000
+  },
+  "visualGroup": {
+    "displayName": "GRAFICOS LINEAS Y BARRAS",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

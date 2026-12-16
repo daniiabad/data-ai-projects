@@ -1,0 +1,33 @@
+table PRESERIE
+	lineageTag: ebac1f0f-9bb8-4d41-a8cf-7ede6e18fab8
+
+	column ID_ATR_PRS
+		dataType: double
+		lineageTag: a0f04f54-7ad7-445c-8426-d6f1b4d7d196
+		summarizeBy: none
+		sourceColumn: ID_ATR_PRS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PRS
+		dataType: string
+		lineageTag: da6ec7f9-afea-45a1-94ec-6d650dd7d4eb
+		summarizeBy: none
+		sourceColumn: PRS
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PRESERIE = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "PRESERIE.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_ATR_PRS", type number}, {"PRS", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Exception
+

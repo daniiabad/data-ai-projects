@@ -1,0 +1,42 @@
+table 'POSTIT_5Fs'
+	lineageTag: a81818db-408e-4ba8-a8ee-c65c3de3b30d
+
+	column 'Nº Postit'
+		dataType: string
+		lineageTag: e16edd67-809b-4c4c-8d82-77a8f16735ef
+		summarizeBy: none
+		sourceColumn: Nº Postit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tablero
+		dataType: string
+		lineageTag: e770cd2a-0a43-452e-971c-0bd6759ade80
+		summarizeBy: none
+		sourceColumn: Tablero
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha cierre'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f81e1105-d3ff-4b74-b758-afd9fb52f4c1
+		summarizeBy: none
+		sourceColumn: Fecha cierre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'POSTIT_5Fs' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "POSTIT_5Fs.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Nº Postit", type text}, {"Tablero", type text}, {"Fecha cierre", type datetime}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

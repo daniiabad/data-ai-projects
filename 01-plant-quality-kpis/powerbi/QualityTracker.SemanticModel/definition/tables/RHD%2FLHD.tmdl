@@ -1,0 +1,29 @@
+table RHD/LHD
+	lineageTag: 1aadbad3-e47e-4c63-804d-1f30cd3bead2
+
+	column VAL
+		dataType: string
+		lineageTag: 96aa855c-3eba-48b3-ac90-79cfad812699
+		summarizeBy: none
+		sourceColumn: VAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_IND
+		dataType: string
+		lineageTag: 2686b5fe-4921-4b1e-990f-a6bc1b791e0e
+		summarizeBy: none
+		sourceColumn: LIB_IND
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'RHD/LHD' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "RHD_LHD.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"VAL", type text}, {"LIB_IND", type text}}, "en-US")
+				in
+				    Typed
+

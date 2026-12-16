@@ -1,0 +1,48 @@
+/// Nombre de cada ventana de cambios segun el Excel que mantiene Calidad
+/// (02_fuentes/Nomenclatura_ventanas.xlsx, tabla TablaVentanas). Lo leen VEHICULO[VENTANA] (ventana de cada coche) y 'VENTANA DE CAMBIOS' (lista de eventos).
+table 'NOMENCLATURA VENTANAS'
+	isHidden
+	lineageTag: 5406912a-718a-4194-a450-1e0f6ebbff74
+
+	/// Codigo de 4 caracteres que se sustituye en ese evento: MID ( VAL_IND, 3, 4 ), p. ej. W412 (clase FW4)
+	column NOMENCLATURA
+		dataType: string
+		isHidden
+		lineageTag: e8fdc162-4d5c-4081-90b2-314d532ac6fa
+		summarizeBy: none
+		sourceColumn: NOMENCLATURA
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOMBRE_EVENTO
+		dataType: string
+		isHidden
+		lineageTag: e107c63c-04b2-4d74-a264-23e9f18afd17
+		summarizeBy: none
+		sourceColumn: NOMBRE_EVENTO
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Orden cronologico del evento, sin empates (lo usan VEHICULO[VENTANA] y 'VENTANA DE CAMBIOS')
+	column ORDEN
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e92126bb-2756-4204-8d55-9e92692be6de
+		summarizeBy: none
+		sourceColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'NOMENCLATURA VENTANAS' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "NOMENCLATURA_VENTANAS.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"NOMENCLATURA", type text}, {"NOMBRE_EVENTO", type text}, {"ORDEN", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Exception
+

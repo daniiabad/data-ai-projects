@@ -1,0 +1,47 @@
+table TIPO_RFT
+	lineageTag: 72fbc3b1-af8f-450c-961b-674bfc9a8a6e
+
+	column Opción
+		lineageTag: f88e85a1-9265-408b-b758-560a3d69c0b9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Opción]
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI_AUX
+		lineageTag: c7673580-9510-4ac2-90fb-4d6b740a92e8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [KPI_AUX]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		formatString: 0
+		lineageTag: 92e5b0dd-ba55-484e-a61f-057d466d85b8
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TIPO_RFT = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Opción",  STRING,
+				    "KPI_AUX", STRING,
+				    "Orden",   INTEGER,
+				    {
+				        {"RFT TOTAL", "RFT EOL", 0},
+				        {"RFT TOTAL", "RFT FIN", 0},
+				        {"RFT TOTAL", "RFT EOL (en FIN)", 0},
+				        {"RFT EOL",  "RFT EOL", 1},
+				        {"RFT FIN",  "RFT FIN", 2}
+				    }
+				)
+
+	annotation PBI_Id = cf56c15ce818476c970bd2e3ba7559ef
+

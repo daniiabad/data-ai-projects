@@ -1,0 +1,287 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "061fbbdfe79b67800950",
+  "displayName": "DPU",
+  "displayOption": "FitToPage",
+  "height": 3260,
+  "width": 3000,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1c7c3a88d9373e7d5131",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "KPI"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "HISTORICO DEFECTOS",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "h"
+                          }
+                        },
+                        "Property": "KPI"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'DPU'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'DPU AMP'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "a4e29e817e2966ee1846",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FAMILY GROUP"
+              }
+            },
+            "Property": "LIB_GRP_FAM"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "FAMILY GROUP",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "f"
+                              }
+                            },
+                            "Property": "LIB_GRP_FAM"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "null"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'(NO)'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'(OV)'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Sigma-MHEV'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Sigma-TH'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Tau-MHEV'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'eSigma'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'eTau'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Usine'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "2248055c1999a32ded3d",
+    "type": "Default",
+    "parameters": []
+  },
+  "objects": {
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EAEBF3'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "390L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "edb18fd60896c01db497",
+      "target": "410f7047780d05ad47d1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "371fd75dcc7caa065b02",
+      "target": "410f7047780d05ad47d1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "410f7047780d05ad47d1",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e658b7cfc04047a540e2",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dfd89e113ee56c69798a",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "1dbe06c7250cc5480ae2",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c0de69d3da21b8041052",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "edb18fd60896c01db497",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "445f0f0f0edca50c464c",
+      "target": "1cb8478aab23a171b66f",
+      "type": "NoFilter"
+    }
+  ]
+}

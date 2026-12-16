@@ -1,0 +1,425 @@
+table 'HISTORICO DEFECTOS'
+	lineageTag: 6b21c49c-349b-46a6-9615-604858910a59
+
+	measure Titulo_Defectos = "DEFECTOS CON TIEMPO REPARACIÓN > " & [Límite Tiempo Rep Value] & " MINS" & " (" & FORMAT ( [# Defectos (filas visibles)], "#,##0", "es-ES" ) & ")"
+		displayFolder: Textos dinamicos
+		lineageTag: 30a6a690-4e49-4952-9cc3-55aebdb6be65
+
+	column ID_FIC_DEF
+		dataType: double
+		lineageTag: 23fe52ee-adca-4f8f-8b5f-12a2aa4187f7
+		summarizeBy: sum
+		sourceColumn: ID_FIC_DEF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_VEH
+		dataType: double
+		lineageTag: 26de5a64-f127-4be9-98b9-8e61916e4a90
+		summarizeBy: sum
+		sourceColumn: ID_VEH
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_NOF
+		dataType: double
+		lineageTag: 7f3d37f4-5bb9-42a1-857b-9ee555e46f86
+		summarizeBy: none
+		sourceColumn: ID_NOF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VIS
+		dataType: string
+		lineageTag: 8a7b0d65-7724-4457-963b-0ba9450856fd
+		summarizeBy: none
+		sourceColumn: VIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_LOC_DET
+		dataType: double
+		lineageTag: 593a46f6-26d2-476e-b862-e5947f0d4c2d
+		summarizeBy: none
+		sourceColumn: ID_LOC_DET
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_NAT_DET
+		dataType: double
+		lineageTag: a117b2b3-dde5-4d7d-a627-16fbf10f54e2
+		summarizeBy: none
+		sourceColumn: ID_NAT_DET
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_LOC_ANA
+		dataType: double
+		lineageTag: a8cbc632-a762-46c5-bfaa-32124f4e61d4
+		summarizeBy: none
+		sourceColumn: ID_LOC_ANA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_NAT_ANA
+		dataType: double
+		lineageTag: 31b9d1d2-42cc-4231-8251-7bd683cf67fc
+		summarizeBy: none
+		sourceColumn: ID_NAT_ANA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CLE_QUA
+		dataType: string
+		lineageTag: 66995224-c9bc-4ffd-b2fd-2ac9adf2216b
+		summarizeBy: none
+		sourceColumn: CLE_QUA
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_ATR_PRS
+		dataType: double
+		lineageTag: cb4e39a4-236b-4716-8618-1d727cb73f4d
+		summarizeBy: sum
+		sourceColumn: ID_ATR_PRS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_ATR_FAM
+		dataType: double
+		lineageTag: 5bea211d-fbb5-4431-94e5-e54c87c21e97
+		summarizeBy: sum
+		sourceColumn: ID_ATR_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_GRV_DEF
+		dataType: double
+		lineageTag: a8350bcd-0848-4c93-b1f2-ce59195c26ac
+		summarizeBy: none
+		sourceColumn: ID_GRV_DEF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_DET_DEF
+		dataType: double
+		lineageTag: 9e68cd8e-9d2e-489d-b76d-c677af559fab
+		summarizeBy: none
+		sourceColumn: ID_DET_DEF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_RSP_NIV
+		dataType: double
+		lineageTag: 27fd2f05-f68b-4687-a6e3-0a5580646ce0
+		summarizeBy: none
+		sourceColumn: ID_RSP_NIV
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAT_DET
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1227675d-2761-4501-aa62-340785de67c3
+		summarizeBy: none
+		sourceColumn: DAT_DET
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAT_PAS
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c6382021-df4d-4252-8170-ff77632def36
+		summarizeBy: none
+		sourceColumn: DAT_PAS
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAT_SOLDE
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f543d6fb-97a2-4f8c-9096-96c09e3caf18
+		summarizeBy: none
+		sourceColumn: DAT_SOLDE
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMENT_DET
+		dataType: string
+		lineageTag: 26e4688e-47d9-4739-adcb-25a61ba5e2aa
+		summarizeBy: none
+		sourceColumn: COMMENT_DET
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMENT_ANA
+		dataType: string
+		lineageTag: 3737b37d-a329-4b6d-960f-72bb4afed9f5
+		summarizeBy: none
+		sourceColumn: COMMENT_ANA
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_CIR
+		dataType: double
+		lineageTag: 92784334-7506-4d24-befe-e0cf355ac41c
+		summarizeBy: sum
+		sourceColumn: ID_CIR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_CAL_TRN_DET
+		dataType: double
+		lineageTag: 6688785c-4839-46db-9b41-70604826b04d
+		summarizeBy: none
+		sourceColumn: ID_CAL_TRN_DET
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KPI_CODE
+		dataType: string
+		lineageTag: 1547c421-f4f3-40f9-a944-1882fe96cf0f
+		summarizeBy: none
+		sourceColumn: KPI_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI
+		dataType: string
+		lineageTag: 71bd975b-e580-41e2-bf9d-3bfa9d3d052f
+		summarizeBy: none
+		sourceColumn: KPI
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_PGN
+		dataType: double
+		lineageTag: 2b1817aa-d341-4b2d-887d-98cec350153a
+		summarizeBy: sum
+		sourceColumn: ID_PGN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TPS_TOT_RET
+		dataType: int64
+		lineageTag: 6562bb85-8eb2-4a7d-9460-985479309a21
+		summarizeBy: sum
+		sourceColumn: TPS_TOT_RET
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FECHA_TURNO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5ffc1515-2764-4a07-9106-db5789da174c
+		summarizeBy: none
+		sourceColumn: FECHA_TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_DET = 'HISTORICO DEFECTOS'[LOC_NAT_DET_SQL]
+		lineageTag: 16c56685-5448-4f31-b629-cff11859e613
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_ANA = 'HISTORICO DEFECTOS'[LOC_NAT_ANA_SQL]
+		lineageTag: 5476ba99-0881-4389-aefd-3922c51a7678
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column TURNO
+		dataType: string
+		lineageTag: f69681db-f512-452d-a824-21358a463efe
+		summarizeBy: none
+		sourceColumn: TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL_TRK = 'HISTORICO DEFECTOS'[URL_TRK_SQL]
+		lineageTag: 33618c63-e92a-42ce-b0f0-742aed7278de
+		dataCategory: WebUrl
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI_AUX = 'HISTORICO DEFECTOS'[KPI_AUX_SQL]
+		lineageTag: 721e0a1d-6e31-4996-98d6-9d79e13a9198
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_DET_SQL
+		dataType: string
+		isHidden
+		lineageTag: 3fae425a-2c2a-4cd8-8264-c5cebf20e09e
+		summarizeBy: none
+		sourceColumn: LOC_NAT_DET_SQL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_ANA_SQL
+		dataType: string
+		isHidden
+		lineageTag: 7689d369-22d8-4c8e-9bf0-73c0da69bf09
+		summarizeBy: none
+		sourceColumn: LOC_NAT_ANA_SQL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL_TRK_SQL
+		dataType: string
+		isHidden
+		lineageTag: edb9fe30-379b-421c-8630-0f29be6466fb
+		summarizeBy: none
+		sourceColumn: URL_TRK_SQL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI_AUX_SQL
+		dataType: string
+		isHidden
+		lineageTag: 64017b5c-2d0a-4ad6-9aa6-0ec4ffae7fef
+		summarizeBy: none
+		sourceColumn: KPI_AUX_SQL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PUERTA = ```
+			
+			IF(
+			    'HISTORICO DEFECTOS'[ID_PGN] = 1551,
+			    "FIN",
+			    IF(
+			        'HISTORICO DEFECTOS'[ID_PGN] = 1537,
+			        "EOL",
+			        BLANK()
+			    )
+			)
+			
+			```
+		lineageTag: 51096254-83d2-40d6-a756-fed2bc2f9da9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_ATR_FAM_SQL
+		dataType: double
+		lineageTag: 765dfa8c-505e-46ca-b71d-0fe2d56b545b
+		summarizeBy: sum
+		sourceColumn: ID_ATR_FAM_SQL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FECHA_IMPUTACION =
+			
+			VAR _esSCA = 'HISTORICO DEFECTOS'[KPI] = "AUD"
+			VAR _vis   = 'HISTORICO DEFECTOS'[VIS]
+			VAR _diaAuditoria =
+			    IF (
+			        _esSCA,
+			        MINX (
+			            FILTER (
+			                'AUDITADOS',
+			                'AUDITADOS'[VIS] = _vis
+			                    && (
+			                        'AUDITADOS'[N_ASPECTO] = 1
+			                            || 'AUDITADOS'[N_ESTANQUEIDAD] = 1
+			                            || 'AUDITADOS'[N_FUNCIONAL] = 1
+			                    )
+			            ),
+			            'AUDITADOS'[FECHA_TURNO]
+			        )
+			    )
+			RETURN
+			    COALESCE ( _diaAuditoria, 'HISTORICO DEFECTOS'[FECHA_TURNO] )
+		formatString: dd/mm/yyyy
+		lineageTag: d0e1a7b3-7392-4ae8-9a2d-6de5cd0459e4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Etiqueta para los botones RFT EOL / FIN / TOTAL de la página RFT (relación con TIPO_RFT): igual que KPI_AUX,
+	/// pero los defectos de FIN de coches etiquetados EOL van aparte, para que con RFT EOL el Pareto y el desglose
+	/// enseñen solo lo encontrado en EOL. Los indicadores siguen usando KPI_AUX (ver RFT_EOL, RFT_FIN, Defectos RFT).
+	column KPI_AUX_PARETO = IF ( 'HISTORICO DEFECTOS'[KPI_AUX] = "RFT EOL" && 'HISTORICO DEFECTOS'[ID_PGN] <> 1537, "RFT EOL (en FIN)", 'HISTORICO DEFECTOS'[KPI_AUX] )
+		isHidden
+		lineageTag: 3e286a08-a171-4db6-8091-1b437d068811
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Indicador sin distinguir el ampliado: 'DPU AMP' cuenta como DPU. Lo usa el selector AUD/RFT/DPU de Coches EOL;
+	/// las filas del ampliado las activan las medidas segun CALCULO AMPLIADO.
+	column INDICADOR = IF ( 'HISTORICO DEFECTOS'[KPI] = "DPU AMP", "DPU", 'HISTORICO DEFECTOS'[KPI] )
+		lineageTag: c18cf05d-3217-481c-92ed-52f1591e373e
+		summarizeBy: none
+		sortByColumn: INDICADOR_ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column INDICADOR_ORDEN = SWITCH ( 'HISTORICO DEFECTOS'[KPI], "AUD", 1, "RFT", 2, "DPU", 3, "DPU AMP", 3, 9 )
+		isHidden
+		formatString: 0
+		lineageTag: 65fdffe3-dce2-49ed-86dd-a0ba97f1adbb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'HISTORICO DEFECTOS' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "HISTORICO_DEFECTOS.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_FIC_DEF", type number}, {"ID_VEH", type number}, {"ID_NOF", type number}, {"VIS", type text}, {"ID_LOC_DET", type number}, {"ID_NAT_DET", type number}, {"ID_LOC_ANA", type number}, {"ID_NAT_ANA", type number}, {"CLE_QUA", type text}, {"ID_ATR_PRS", type number}, {"ID_ATR_FAM", type number}, {"ID_GRV_DEF", type number}, {"ID_DET_DEF", type number}, {"ID_RSP_NIV", type number}, {"DAT_DET", type datetime}, {"DAT_PAS", type datetime}, {"DAT_SOLDE", type datetime}, {"COMMENT_DET", type text}, {"COMMENT_ANA", type text}, {"ID_CIR", type number}, {"ID_CAL_TRN_DET", type number}, {"KPI_CODE", type text}, {"KPI", type text}, {"ID_PGN", type number}, {"TPS_TOT_RET", Int64.Type}, {"FECHA_TURNO", type datetime}, {"TURNO", type text}, {"LOC_NAT_DET_SQL", type text}, {"LOC_NAT_ANA_SQL", type text}, {"URL_TRK_SQL", type text}, {"KPI_AUX_SQL", type text}, {"ID_ATR_FAM_SQL", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,46 @@
+table 'COMP EJE FAMILIA'
+	lineageTag: 35f825a2-6eee-4953-a6c3-2351c4c2268f
+
+	column 'COMP EJE FAMILIA'
+		lineageTag: 20ee0c92-9f0f-4e7e-9a68-869d2a249444
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'COMP EJE FAMILIA Order'
+
+		relatedColumnDetails
+			groupByColumn: 'COMP EJE FAMILIA Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'COMP EJE FAMILIA Fields'
+		isHidden
+		lineageTag: ebe96e22-9855-4fab-a67e-e5419483e14e
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'COMP EJE FAMILIA Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'COMP EJE FAMILIA Order'
+		isHidden
+		formatString: 0
+		lineageTag: 4b23d8f6-e8ab-4337-a640-9b27b7f1d4f0
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'COMP EJE FAMILIA' = calculated
+		mode: import
+		source =
+				{
+				    ("DETECCIÓN", NAMEOF(DIM_LOC_NAT_DET[FAMILIA_COMP]), 0),
+				    ("ANÁLISIS", NAMEOF(DIM_LOC_NAT_ANA[FAMILIA_COMP]), 1)
+				}
+

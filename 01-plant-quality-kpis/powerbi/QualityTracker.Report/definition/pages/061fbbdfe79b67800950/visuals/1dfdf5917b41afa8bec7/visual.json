@@ -1,0 +1,3390 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "1dfdf5917b41afa8bec7",
+  "position": {
+    "x": 60,
+    "y": 2560,
+    "z": 31000,
+    "height": 640,
+    "width": 2880,
+    "tabOrder": 29000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HISTORICO DEFECTOS"
+                        }
+                      },
+                      "Property": "TPS_TOT_RET"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(HISTORICO DEFECTOS.TPS_TOT_RET)",
+              "nativeQueryRef": "TPO REPARACION",
+              "displayName": "TPO REPARACION"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "URL_TRK"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.URL_TRK",
+              "nativeQueryRef": "TRK URL",
+              "displayName": "TRK URL"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FAMILY GROUP"
+                    }
+                  },
+                  "Property": "Modelo_coche"
+                }
+              },
+              "queryRef": "FAMILY GROUP.Modelo_coche",
+              "nativeQueryRef": "MODELO",
+              "displayName": "MODELO"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "VEHICULO"
+                    }
+                  },
+                  "Property": "VIS"
+                }
+              },
+              "queryRef": "VEHICULO.VIS",
+              "nativeQueryRef": "VIS1"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RESPONSBILITY"
+                    }
+                  },
+                  "Property": "NIVEL_1"
+                }
+              },
+              "queryRef": "RESPONSBILITY.NIVEL_1",
+              "nativeQueryRef": "EQUPO RES",
+              "displayName": "EQUPO RES"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RESPONSBILITY"
+                    }
+                  },
+                  "Property": "NIVEL_2"
+                }
+              },
+              "queryRef": "RESPONSBILITY.NIVEL_2",
+              "nativeQueryRef": "NIVEL_2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "PUERTA"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.PUERTA",
+              "nativeQueryRef": "PUERTA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "DAT_DET"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.DAT_DET",
+              "nativeQueryRef": "FECHA DETECCION",
+              "displayName": "FECHA DETECCION"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "DAT_PAS"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.DAT_PAS",
+              "nativeQueryRef": "FECHA PASO PUERTA",
+              "displayName": "FECHA PASO PUERTA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LOC DETEC"
+                    }
+                  },
+                  "Property": "LIB_LOC_ES"
+                }
+              },
+              "queryRef": "LOC DETEC.LIB_LOC_ES",
+              "nativeQueryRef": "LOCALIZACIÓN DETECTADA",
+              "displayName": "LOCALIZACIÓN DETECTADA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "NAT DETEC"
+                    }
+                  },
+                  "Property": "LIB_NAT_ES"
+                }
+              },
+              "queryRef": "NAT DETEC.LIB_NAT_ES",
+              "nativeQueryRef": "NATURALEZA DETECTADA",
+              "displayName": "NATURALEZA DETECTADA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "COMMENT_DET"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.COMMENT_DET",
+              "nativeQueryRef": "COMENTARIO DETECTADO",
+              "displayName": "COMENTARIO DETECTADO"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "LOC ANA"
+                    }
+                  },
+                  "Property": "LIB_LOC_ES"
+                }
+              },
+              "queryRef": "LOC ANA.LIB_LOC_ES",
+              "nativeQueryRef": "LOCALIZACIÓN ANALIZADA",
+              "displayName": "LOCALIZACIÓN ANALIZADA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "NAT ANA"
+                    }
+                  },
+                  "Property": "LIB_NAT_ES"
+                }
+              },
+              "queryRef": "NAT ANA.LIB_NAT_ES",
+              "nativeQueryRef": "NATURALEZA ANALIZADA",
+              "displayName": "NATURALEZA ANALIZADA"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HISTORICO DEFECTOS"
+                    }
+                  },
+                  "Property": "COMMENT_ANA"
+                }
+              },
+              "queryRef": "HISTORICO DEFECTOS.COMMENT_ANA",
+              "nativeQueryRef": "COMENTARIO ANALIZADO",
+              "displayName": "COMENTARIO ANALIZADO"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "HISTORICO DEFECTOS"
+                      }
+                    },
+                    "Property": "TPS_TOT_RET"
+                  }
+                },
+                "Function": 0
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "outlineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#243782'"
+                    }
+                  }
+                }
+              }
+            },
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "gridVerticalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "gridHorizontal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "gridHorizontalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E5E7F0'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "outlineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'wf_standard-font, helvetica, arial, sans-serif'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#243782'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'wf_standard-font, helvetica, arial, sans-serif'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "19D"
+                }
+              }
+            },
+            "fontColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#243782'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#ffffff'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 3,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#ffffff'"
+                    }
+                  }
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "urlIcon": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Calculations_KPI.RFT_nb_defect"
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#d5d9e7'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(KPI DATA TRK.QualKey)"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(HISTORICO DEFECTOS.CLE_QUA)"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "CountNonNull(HISTORICO DEFECTOS.CLE_QUA)"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.URL_TRK"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FAMILY GROUP.Modelo_coche"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "VEHICULO.VIS"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RESPONSBILITY.NIVEL_1"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RESPONSBILITY.NIVEL_2"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.DAT_DET"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "57D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Calculations_KPI.RFT_nb_defect"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "248D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "NLOQT_VEH_LOC_ANA.LIB_LOC_ES"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(Tabla_Defects_comp.Defecto)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60.42336365816192D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW50'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "59.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW51'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "59.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW52'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "37D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW0'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW1'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "50.138690926529534D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW2'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW3'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "54.51825456870605D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW4'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "56.7080363897943D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW5'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "55.61314547925018D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW6'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW7'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "63.27738185305907D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW8'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "54.51825456870605D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW9'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "57.138690926529534D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW10'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW11'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "53.94890910544128D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW12'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44.56205458469145D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.138690926529534D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "total": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                        }
+                      },
+                      "Property": "LIB_SEM"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW32'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW33'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW34'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW35'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW36'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "44D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW37'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "61.51825456870605D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW38'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "63.7080363897943D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW39'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62.61314547925018D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW40'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "59.328472747617795D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW41'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "57.138690926529534D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW42'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "57.138690926529534D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW43'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60.42336365816192D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW44'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "53.85401819489715D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW45'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "56.04380001598541D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW46'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "53.85401819489715D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW47'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.75912728435303D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW48'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62.61314547925018D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW49'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "54.94890910544128D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW13'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60.42336365816192D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW14'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "53.85401819489715D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW15'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "48.379563642176514D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_SEM"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW16'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M9'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M10'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M11'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M12'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M1'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M2'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M3'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "43D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                          }
+                        },
+                        "Property": "LIB_MOIS"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'M4'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.379563642176514D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "total": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "CALENDAR_NLOQT_TRV_CAL_TRN_D"
+                        }
+                      },
+                      "Property": "LIB_MOIS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "63.493095651150895D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "total": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendario"
+                        }
+                      },
+                      "Property": "Day"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "81.66666666666667D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDARIO(dimension)"
+                          }
+                        },
+                        "Property": "Date"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "datetime'2026-04-27T00:00:00'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "45.00098158313949D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "CALENDARIO(dimension)"
+                          }
+                        },
+                        "Property": "Week"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'CW7'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "337.4791164401466D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "LOC DETEC.LIB_LOC_ES"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "332.0623378144344D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "NAT DETEC.LIB_NAT_ES"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "331.7619308693985D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "LOC ANA.LIB_LOC_ES"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "331.981396816038D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "NAT ANA.LIB_NAT_ES"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "334.9993346492067D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.COMMENT_DET"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "330.8603750665882D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.COMMENT_ANA"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "123D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "VEHICULO.VIS"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "102D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.URL_TRK"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "121.66463617643069D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FAMILY GROUP.Modelo_coche"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "139.99899489897408D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RESPONSBILITY.NIVEL_1"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "120D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RESPONSBILITY.NIVEL_2"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "243.66171372482142D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HISTORICO DEFECTOS.DAT_DET"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "140.9984555536405D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(HISTORICO DEFECTOS.TPS_TOT_RET)"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "KPIS"
+                    }
+                  },
+                  "Property": "DPU tit listado"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#243782'"
+                    }
+                  }
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E3E6F0'"
+                    }
+                  }
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1A2040'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88L"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bottom'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'ReportSection5c96bbc5705009aa884e'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1823b7d4735e2556b617",
+        "ordinal": 0,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "COMMENT_ANA"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "6950cc97972617d03167",
+        "ordinal": 1,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "COMMENT_DET"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a396f418e34fbd2688f1",
+        "ordinal": 2,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RESPONSBILITY"
+              }
+            },
+            "Property": "NIVEL_1"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "753ea4cc5730ab4ce3cd",
+        "ordinal": 3,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "DAT_DET"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1add4a468c624f08cb69",
+        "ordinal": 4,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "LOC ANA"
+              }
+            },
+            "Property": "LIB_LOC_ES"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e3da8c89cd51f1efd743",
+        "ordinal": 5,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "LOC DETEC"
+              }
+            },
+            "Property": "LIB_LOC_ES"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "89352ec535665de065b4",
+        "ordinal": 6,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FAMILY GROUP"
+              }
+            },
+            "Property": "Modelo_coche"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "c8af8bbc3bcc265b7957",
+        "ordinal": 7,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "NAT ANA"
+              }
+            },
+            "Property": "LIB_NAT_ES"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e55deecc9d572fa2e9df",
+        "ordinal": 8,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "NAT DETEC"
+              }
+            },
+            "Property": "LIB_NAT_ES"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "33287ef9a67ca0c903d4",
+        "ordinal": 9,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "URL_TRK"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "45e88d09a1296acd639f",
+        "ordinal": 10,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RESPONSBILITY"
+              }
+            },
+            "Property": "NIVEL_2"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "bb2a804a2659f024fe57",
+        "ordinal": 11,
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "HISTORICO DEFECTOS"
+                  }
+                },
+                "Property": "TPS_TOT_RET"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "e87366b2918051b85e70",
+        "ordinal": 12,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "VEHICULO"
+              }
+            },
+            "Property": "VIS"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "21eab67e616249888a7f",
+        "ordinal": 13,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FiltroTiempoRep>60"
+              }
+            },
+            "Property": "Flag Filtro Tiempo"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "FiltroTiempoRep>60",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "f"
+                        }
+                      },
+                      "Property": "Flag Filtro Tiempo"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "f9c8fbec2bd14c87b0b9",
+        "ordinal": 14,
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "KPIS"
+              }
+            },
+            "Property": "DPU en vista"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "k",
+              "Entity": "KPIS",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 1,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "k"
+                        }
+                      },
+                      "Property": "DPU en vista"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ],
+    "filterSortOrder": "Custom"
+  }
+}

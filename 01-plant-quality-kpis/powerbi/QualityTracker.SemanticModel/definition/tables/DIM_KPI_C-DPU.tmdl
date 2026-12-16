@@ -1,0 +1,357 @@
+table DIM_KPI_C-DPU
+	lineageTag: 35b20a46-f99f-4a43-88a7-f8682df7b175
+
+	measure _C-DPUA_nb_defect =
+			
+			VAR _visAuditados =
+			    CALCULATETABLE (
+			        VALUES ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_ASPECTO] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _defectos =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUA",
+			        TREATAS ( _visAuditados, 'HISTORICO DEFECTOS'[VIS] ),
+			        REMOVEFILTERS ( 'Calendario_Maestro' )
+			    )
+			RETURN
+			    _defectos + 0
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen defecto
+		lineageTag: 4a354593-7feb-4c16-bac6-7de556c0b16f
+
+	measure _C-DPUE_nb_defect =
+			
+			VAR _visAuditados =
+			    CALCULATETABLE (
+			        VALUES ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_ESTANQUEIDAD] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _defectos =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUE",
+			        TREATAS ( _visAuditados, 'HISTORICO DEFECTOS'[VIS] ),
+			        REMOVEFILTERS ( 'Calendario_Maestro' )
+			    )
+			RETURN
+			    _defectos + 0
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen defecto
+		lineageTag: 51083927-4e9a-47e0-9fb7-2fec266ec00c
+
+	measure _C-DPUF_nb_defect =
+			
+			VAR _visAuditados =
+			    CALCULATETABLE (
+			        VALUES ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_FUNCIONAL] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _defectos =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUF",
+			        TREATAS ( _visAuditados, 'HISTORICO DEFECTOS'[VIS] ),
+			        REMOVEFILTERS ( 'Calendario_Maestro' )
+			    )
+			RETURN
+			    _defectos + 0
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen defecto
+		lineageTag: 2b687760-1f0c-4d38-95ef-ba5f6f408afc
+
+	measure _C-DPUA_nb_vin = ```
+			
+			VAR n =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_ASPECTO] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			RETURN
+			    IF ( ISINSCOPE ( 'AUDITADOS'[VIS] ), n, n + 0 )
+			/*_C-DPUA_nb_vin = 
+			CALCULATE (
+			    DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			    'AUDITADOS'[N_ASPECTO] = 1,
+			    REMOVEFILTERS ( 'TURNOS' )
+			) + 0*/
+			```
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen auditoria
+		lineageTag: 0de141a4-4b27-463e-a916-15d75a2fbc02
+
+	measure _C-DPUE_nb_vin = ```
+			
+			VAR n =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_ESTANQUEIDAD] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			RETURN
+			    IF ( ISINSCOPE ( 'AUDITADOS'[VIS] ), n, n + 0 )
+			/*_C-DPUE_nb_vin = 
+			CALCULATE (
+			    DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			    'AUDITADOS'[N_ESTANQUEIDAD] = 1,
+			    REMOVEFILTERS ( 'TURNOS' )
+			) + 0*/
+			```
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen auditoria
+		lineageTag: ba8d8a02-7922-48a6-9e64-399c128b2689
+
+	measure _C-DPUF_nb_vin = ```
+			
+			VAR n =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			        'AUDITADOS'[N_FUNCIONAL] = 1,
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			RETURN
+			    IF ( ISINSCOPE ( 'AUDITADOS'[VIS] ), n, n + 0 )
+			/*_C-DPUF_nb_vin = 
+			CALCULATE (
+			    DISTINCTCOUNT ( 'AUDITADOS'[VIS] ),
+			    'AUDITADOS'[N_FUNCIONAL] = 1,
+			    REMOVEFILTERS ( 'TURNOS' )
+			) + 0*/
+			```
+		formatString: 0
+		displayFolder: AUD\C-DPU\Volumen auditoria
+		lineageTag: 22e9ac23-901c-47ff-b575-ec073dfe99a3
+
+	measure _C-DPUA_pondere_par_modele =
+			
+			VAR nb_defauts = [_C-DPUA_nb_defect]
+			VAR nb_tests   = [_C-DPUA_nb_vin]
+			VAR taux       = DIVIDE ( nb_defauts, nb_tests )
+			VAR volume_sous_groupe =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _FamiliasEnScope =
+			    -- familias con coches auditados en alguna circunstancia (aspecto, estanqueidad o funcional) dentro de lo seleccionado;
+			    -- las que solo pasan por la entrada de auditoría no entran en el peso (igual que la plataforma oficial)
+			    CALCULATETABLE (
+			        CALCULATETABLE (
+			            VALUES ( 'AUDITADOS'[ID_ATR_FAM] ),
+			            FILTER ( 'AUDITADOS', 'AUDITADOS'[N_ASPECTO] = 1 || 'AUDITADOS'[N_ESTANQUEIDAD] = 1 || 'AUDITADOS'[N_FUNCIONAL] = 1 )
+			        ),
+			        ALLSELECTED ( 'FAMILY GROUP' )   -- peso sobre lo seleccionado: con un modelo filtrado se ve su AUD real
+			    )
+			VAR volume_total =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'FAMILY GROUP' ),
+			        TREATAS ( _FamiliasEnScope, 'FAMILY GROUP'[ID_ATR_FAM] ),
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR taux_pondere = DIVIDE ( taux * volume_sous_groupe, volume_total )
+			RETURN
+			    ROUND ( taux_pondere, 3 )
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: 4e4e23bc-b7db-4c27-a5d7-715535a6cb7c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _C-DPUE_pondere_par_modele =
+			
+			VAR nb_defauts = [_C-DPUE_nb_defect]
+			VAR nb_tests   = [_C-DPUE_nb_vin]
+			VAR taux       = DIVIDE ( nb_defauts, nb_tests )
+			VAR volume_sous_groupe =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _FamiliasEnScope =
+			    -- familias con coches auditados en alguna circunstancia (aspecto, estanqueidad o funcional) dentro de lo seleccionado;
+			    -- las que solo pasan por la entrada de auditoría no entran en el peso (igual que la plataforma oficial)
+			    CALCULATETABLE (
+			        CALCULATETABLE (
+			            VALUES ( 'AUDITADOS'[ID_ATR_FAM] ),
+			            FILTER ( 'AUDITADOS', 'AUDITADOS'[N_ASPECTO] = 1 || 'AUDITADOS'[N_ESTANQUEIDAD] = 1 || 'AUDITADOS'[N_FUNCIONAL] = 1 )
+			        ),
+			        ALLSELECTED ( 'FAMILY GROUP' )   -- peso sobre lo seleccionado: con un modelo filtrado se ve su AUD real
+			    )
+			VAR volume_total =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'FAMILY GROUP' ),
+			        TREATAS ( _FamiliasEnScope, 'FAMILY GROUP'[ID_ATR_FAM] ),
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR taux_pondere = DIVIDE ( taux * volume_sous_groupe, volume_total )
+			RETURN
+			    ROUND ( taux_pondere, 3 )
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: ca8ad40f-a556-449b-b932-9e7d10e12837
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _C-DPUF_pondere_par_modele =
+			
+			VAR nb_defauts = [_C-DPUF_nb_defect]
+			VAR nb_tests   = [_C-DPUF_nb_vin]
+			VAR taux       = DIVIDE ( nb_defauts, nb_tests )
+			VAR volume_sous_groupe =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _FamiliasEnScope =
+			    -- familias con coches auditados en alguna circunstancia (aspecto, estanqueidad o funcional) dentro de lo seleccionado;
+			    -- las que solo pasan por la entrada de auditoría no entran en el peso (igual que la plataforma oficial)
+			    CALCULATETABLE (
+			        CALCULATETABLE (
+			            VALUES ( 'AUDITADOS'[ID_ATR_FAM] ),
+			            FILTER ( 'AUDITADOS', 'AUDITADOS'[N_ASPECTO] = 1 || 'AUDITADOS'[N_ESTANQUEIDAD] = 1 || 'AUDITADOS'[N_FUNCIONAL] = 1 )
+			        ),
+			        ALLSELECTED ( 'FAMILY GROUP' )   -- peso sobre lo seleccionado: con un modelo filtrado se ve su AUD real
+			    )
+			VAR volume_total =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,   -- peso por la salida FIN (nota de la plataforma oficial)
+			        REMOVEFILTERS ( 'FAMILY GROUP' ),
+			        TREATAS ( _FamiliasEnScope, 'FAMILY GROUP'[ID_ATR_FAM] ),
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR taux_pondere = DIVIDE ( taux * volume_sous_groupe, volume_total )
+			RETURN
+			    ROUND ( taux_pondere, 3 )
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: 97250dfc-0eb9-431c-bbe4-48a037d006ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _C-DPUA_pondere =
+			
+			SUMX ( VALUES ( 'FAMILY GROUP'[ID_ATR_FAM] ), [_C-DPUA_pondere_par_modele] ) + 0
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: ec8c9d98-7d8e-4501-827d-d036aca2c4ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _C-DPUE_pondere =
+			
+			SUMX ( VALUES ( 'FAMILY GROUP'[ID_ATR_FAM] ), [_C-DPUE_pondere_par_modele] ) + 0
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: 23ccd9ec-5270-4d81-ae05-4cf134b7344c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _C-DPUF_pondere =
+			
+			SUMX ( VALUES ( 'FAMILY GROUP'[ID_ATR_FAM] ), [_C-DPUF_pondere_par_modele] ) + 0
+		displayFolder: AUD\C-DPU\Ponderacion
+		lineageTag: 4185557b-2e98-4604-bcbc-e5a437412c08
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure _KPI_AUD_ponderado =
+			
+			ROUND ( [_C-DPUA_pondere] + [_C-DPUE_pondere] + [_C-DPUF_pondere], 3 )
+		displayFolder: AUD
+		lineageTag: 3ebea180-e0ab-4c30-a503-899702ff1709
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Flag_Ultimos6Dias =
+			
+			VAR _hoy = TODAY ()
+			RETURN
+			IF ( MAX ( 'Calendario_Maestro'[Date] ) >= _hoy - 6
+			     && MAX ( 'Calendario_Maestro'[Date] ) <= _hoy, 1, 0 )
+		formatString: 0
+		displayFolder: Tendencias\Flags
+		lineageTag: cf746086-2311-4b5e-8f3a-cd3523b5e6d2
+
+	measure Flag_Ultimos6Meses =
+			
+			VAR _ini = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _lim = EDATE ( _ini, -5 )
+			RETURN
+			IF ( MAX ( 'Calendario_Maestro'[MonthStartDate] ) >= _lim
+			     && MAX ( 'Calendario_Maestro'[MonthStartDate] ) <= _ini, 1, 0 )
+		formatString: 0
+		displayFolder: Tendencias\Flags
+		lineageTag: 4eec1727-0cdb-47e2-8083-2162aefb622a
+
+	measure Flag_Ultimas6Semanas =
+			
+			VAR _ini = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _lim = _ini - 35
+			RETURN
+			IF ( MAX ( 'Calendario_Maestro'[WeekStartDate] ) >= _lim
+			     && MAX ( 'Calendario_Maestro'[WeekStartDate] ) <= _ini, 1, 0 )
+		formatString: 0
+		displayFolder: Tendencias\Flags
+		lineageTag: 6709b021-1e56-4f3c-8ef2-c01039f45bb3
+
+	measure EOL_Vehiculos_Producidos =
+			
+			CALCULATE ( DISTINCTCOUNT ( 'pasos_puertas'[VIS] ), 'pasos_puertas'[ID_PGN] = 1537, pasos_puertas[ID_ATR_PRS]=40 )
+		formatString: 0
+		displayFolder: RFT\Puertas de control
+		lineageTag: e65c96c0-d730-403d-a78f-a14e8f26bce6
+
+	measure Vehiculos_Auditados =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(AUDITADOS[VIS]),
+			    AUDITADOS[N_ASPECTO] = 1
+			        || AUDITADOS[N_ESTANQUEIDAD] = 1
+			        || AUDITADOS[N_FUNCIONAL] = 1
+			)
+		formatString: 0
+		displayFolder: AUD
+		lineageTag: fc83f48c-36b9-48b0-8f51-f9992d1add7f
+
+	column Kpi
+		lineageTag: 9e6dee19-4b2e-4898-882c-be527878dffd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Kpi]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		formatString: 0
+		lineageTag: 83740e88-68e0-4fa7-85c8-3d843c17b94a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_KPI_C-DPU = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Kpi",   STRING,
+				    "Orden", INTEGER,
+				    {
+				        { "C-DPU",  0 },
+				        { "C-DPUA", 1 },
+				        { "C-DPUE", 2 },
+				        { "C-DPUF", 3 }
+				    }
+				)
+
+	annotation PBI_Id = cd58e23555424a39b2fcffef6442dacc
+

@@ -1,0 +1,33 @@
+table 'VISTA DPU'
+	lineageTag: 96f41488-46f3-4ae8-91ee-5885c08f09f6
+
+	column VISTA
+		dataType: string
+		lineageTag: 942b2861-ff86-492d-aabe-74e2d4d74554
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [VISTA]
+		sortByColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN
+		dataType: int64
+		formatString: 0
+		lineageTag: 66617767-f196-4a88-83b0-f2e240a55260
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ORDEN]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'VISTA DPU' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "VISTA", STRING, "ORDEN", INTEGER,
+				    { { "DPU", 1 }, { "DPUM", 2 }, { "DPUT", 3 } }
+				)
+
+	annotation PBI_Id = 077477f2b44a494e998944b69790b84e
+

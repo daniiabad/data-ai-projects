@@ -1,0 +1,33 @@
+table COLOR
+	lineageTag: 8c6dd3dc-5402-4726-b113-e8ef478960ac
+
+	column VAL
+		dataType: string
+		lineageTag: 7a3ecaac-9021-4266-bc77-581b7f220474
+		summarizeBy: none
+		sourceColumn: VAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_IND
+		dataType: string
+		lineageTag: 74730ca5-7f34-4991-b7b6-ef2d4a9871a4
+		summarizeBy: none
+		sourceColumn: LIB_IND
+
+		annotation SummarizationSetBy = Automatic
+
+	partition COLOR = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "COLOR.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"VAL", type text}, {"LIB_IND", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

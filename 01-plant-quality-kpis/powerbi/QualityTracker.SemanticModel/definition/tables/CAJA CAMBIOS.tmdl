@@ -1,0 +1,29 @@
+table 'CAJA CAMBIOS'
+	lineageTag: a38b8d9c-c3a4-41f9-ba8d-71b79ab7d7cc
+
+	column VAL
+		dataType: string
+		lineageTag: 374f3a98-4263-44a3-bcdb-97f4f5e5bca4
+		summarizeBy: none
+		sourceColumn: VAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_IND
+		dataType: string
+		lineageTag: 86da39cf-0145-4cac-b2e5-268fe229d426
+		summarizeBy: none
+		sourceColumn: LIB_IND
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'CAJA CAMBIOS' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "CAJA_CAMBIOS.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"VAL", type text}, {"LIB_IND", type text}}, "en-US")
+				in
+				    Typed
+

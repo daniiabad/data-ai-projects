@@ -1,0 +1,36 @@
+table FiltroTiempoRep>60
+	lineageTag: 3d24498a-5134-4eb8-9318-4ad75f8cda5a
+
+	measure 'Flag Filtro Tiempo' =
+			
+			VAR _TiempoFila = SELECTEDVALUE('HISTORICO DEFECTOS'[TPS_TOT_RET])
+			VAR _LimiteUsuario = [Límite Tiempo Rep Value]
+			
+			RETURN
+			IF( _TiempoFila >= _LimiteUsuario, 1, 0 )
+		formatString: 0
+		displayFolder: Auxiliares
+		lineageTag: 8eb0f1c5-a743-43df-b329-1fc0f76a6325
+
+	column Estado
+		lineageTag: fea42fc7-f267-497f-a5be-1045cbb353f2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FiltroTiempoRep>60 = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Estado", STRING,
+				    {
+				        {"OFF"},
+				        {"ON"}
+				    }
+				)
+
+	annotation PBI_Id = ef75a75ca8d6443ba09c3658bd0c3e82
+

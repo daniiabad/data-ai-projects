@@ -1,0 +1,33 @@
+table 'NIVEL DE ACABADO'
+	lineageTag: 57323ec4-e7e8-4468-b3ea-b9c56970c5af
+
+	column VAL
+		dataType: string
+		lineageTag: 3edfa4cc-4b79-4da5-ad11-cc83db022049
+		summarizeBy: none
+		sourceColumn: VAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_IND
+		dataType: string
+		lineageTag: 31445804-8d69-4e4f-99be-4e8b6b409341
+		summarizeBy: none
+		sourceColumn: LIB_IND
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'NIVEL DE ACABADO' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "NIVEL_DE_ACABADO.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"VAL", type text}, {"LIB_IND", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,248 @@
+table HTML
+	lineageTag: ec7cc0de-21d6-4481-9a74-18e5bb310ee4
+
+	measure Medida_Menu_Consolidado_Simetrico = ```
+			
+			VAR UltimaActualizacion = FORMAT(MAX('Refresco'[Ultimo Refresco]), "dd/MM/yyyy HH:mm") 
+			RETURN
+			"
+			<style>
+			  :root {
+			    --navy:       #1a2b5e;
+			    --navy-mid:   #1f3472;
+			    --navy-light: #2a4494;
+			    --accent:     #4a6fd4;
+			    --accent2:    #6b8ee8;
+			    --bg:         #dde4f0;
+			    --white:      #ffffff;
+			    --text-light: #c8d4f0;
+			  }
+			
+			  * { margin: 0; padding: 0; box-sizing: border-box; }
+			
+			  html, body {
+			    width: 100%; height: 100%;
+			    font-family: 'Bahnschrift', 'Arial Narrow', 'Arial', sans-serif;
+			    background: var(--bg);
+			    overflow: hidden; 
+			    -webkit-font-smoothing: antialiased;
+			    text-rendering: optimizeLegibility;
+			  }
+			
+			  .shell {
+			    position: absolute;
+			    inset: 0; 
+			    display: flex;
+			    flex-direction: column;
+			    overflow: hidden; 
+			  }
+			
+			  header {
+			    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 50%, var(--navy-light) 100%);
+			    flex: 0 0 10%; 
+			    display: flex;
+			    align-items: center;
+			    justify-content: center;
+			    position: relative;
+			    border-bottom: 5px solid var(--accent2);
+			  }
+			
+			  .header-refresh {
+			    position: absolute;
+			    right: 2%;
+			    background: rgba(255,255,255,0.1);
+			    padding: 1vh 2vh;
+			    border-radius: 12px;
+			    border: 1px solid rgba(255,255,255,0.2);
+			    color: var(--white);
+			    text-align: right;
+			  }
+			  .refresh-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: clamp(12px, 1.4vh, 20px); opacity: 0.8; }
+			  .refresh-time { font-family: Consolas, 'Courier New', monospace; font-variant-numeric: tabular-nums; font-size: clamp(14px, 1.8vh, 24px); display: block; }
+			
+			  .header-title { display: flex; flex-direction: column; align-items: center; }
+			  .header-title h1 {
+			    font-size: clamp(24px, 4.5vh, 80px); 
+			    font-weight: 900;
+			    letter-spacing: 0.3em;
+			    color: var(--white);
+			    text-transform: uppercase;
+			    line-height: 1;
+			  }
+			  .header-title .subtitle {
+			    font-family: 'Segoe UI', Arial, sans-serif;
+			    font-size: clamp(12px, 1.5vh, 28px);
+			    color: var(--text-light);
+			    letter-spacing: 0.4em;
+			    text-transform: uppercase;
+			    opacity: 0.8;
+			  }
+			
+			  /* Cuerpo con scroll y distribución uniforme */
+			  .body {
+			    flex: 1 1 0; 
+			    display: grid;
+			    grid-template-columns: repeat(2, 1fr);
+			    gap: 3%;
+			    padding: 2vh 2.5%;
+			    overflow: hidden; /* alturas fijas en vh: sin scroll y los botones invisibles caen siempre encima */
+			  }
+			
+			  /* Barra de scroll estética */
+			  .body::-webkit-scrollbar { width: 8px; }
+			  .body::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+			  .body::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 10px; }
+			  .body::-webkit-scrollbar-thumb:hover { background: var(--navy); }
+			
+			  .left-col, .right-col {
+			    display: flex;
+			    flex-direction: column;
+			    gap: 2vh;
+			    justify-content: flex-start;
+			  }
+			
+			  .section-card {
+			    background: rgba(255,255,255,0.85); 
+			    border: 3px solid rgba(255,255,255,0.9);
+			    border-radius: 24px;
+			    padding: 1.5vh 4%;
+			    box-shadow: 0 4px 0 rgba(255,255,255,0.9) inset, 0 10px 30px rgba(26,43,94,0.08);
+			    display: flex;
+			    flex-direction: column;
+			    gap: 1.2vh; /* Mismo espacio para todos los botones en cualquier contenedor */
+			  }
+			
+			  .section-label {
+			    font-size: clamp(16px, 2.5vh, 38px);
+			    font-weight: 900;
+			    color: var(--navy);
+			    text-align: center;
+			    height: 4.5vh; flex: 0 0 4.5vh;
+			    display: flex; align-items: center; justify-content: center;
+			    border-bottom: 2px solid rgba(26,43,94,0.15);
+			  }
+			
+			  .nav-btn {
+			    display: flex;
+			    align-items: center;
+			    gap: 4%;
+			    padding: 0 4%;
+			    height: 7.6vh; flex: 0 0 7.6vh;
+			    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+			    border-radius: 16px;
+			    border: 1px solid rgba(106,142,232,0.3);
+			    position: relative;
+			    overflow: hidden; 
+			    transition: transform 0.2s ease;
+			    transform: translateZ(0);
+			    text-decoration: none;
+			    cursor: pointer;
+			  }
+			  
+			  .nav-btn:hover { transform: translateY(-4px) translateZ(0); }
+			
+			  .btn-icon {
+			    width: 5vh;
+			    height: 5vh;
+			    border-radius: 12px;
+			    background: rgba(255,255,255,0.1);
+			    display: flex; align-items: center; justify-content: center;
+			    flex-shrink: 0;
+			  }
+			  .btn-icon svg { width: 50%; height: 50%; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+			
+			  .btn-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.5vh; }
+			  
+			  .btn-title {
+			    font-size: clamp(14px, 2.1vh, 40px); font-weight: 900; color: var(--white); text-transform: uppercase;
+			    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+			  }
+			  .btn-sub { font-size: clamp(10px, 1.4vh, 22px); color: var(--text-light); opacity: 0.9; font-family: 'Segoe UI', Arial, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			
+			  .btn-arrow { 
+			    width: 3.5vh;
+			    height: 3.5vh;
+			    border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; 
+			  }
+			  .btn-arrow svg { width: 45%; height: 45%; fill: none; stroke: #fff; stroke-width: 4; }
+			
+			  .footer-contact {
+			    flex: 0 0 5vh;
+			    display: flex; align-items: center; justify-content: center;
+			    font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold;
+			    font-size: clamp(14px, 1.8vh, 32px); color: var(--navy);
+			    opacity: 0.9; text-align: center; padding: 0 2%;
+			    background: transparent;
+			  }
+			</style>
+			
+			<div class='shell'>
+			  <header>
+			    <div class='header-title'>
+			      <h1>Menú Principal</h1>
+			      <span class='subtitle'>Panel de Navegación General</span>
+			    </div>
+			    
+			    <div class='header-refresh'>
+			      <span class='refresh-label'>Última actualización:</span>
+			      <span class='refresh-time'>" & UltimaActualizacion & "</span>
+			    </div>
+			  </header>
+			
+			  <div class='body'>
+			    <div class='left-col'>
+			      <div class='section-card'>
+			        <div class='section-label'>KPIs</div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><path d='M4 19V10M12 19V5M20 19v-7'/></svg></div><div class='btn-text'><div class='btn-title'>DPU</div><div class='btn-sub'>Vista de indicadores DPU</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><path d='M3 12h4l3-8 4 16 3-8h4'/></svg></div><div class='btn-text'><div class='btn-title'>RFT</div><div class='btn-sub'>Tasa de resolución diaria</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='8'/><path d='M12 8v4l3 2'/></svg></div><div class='btn-text'><div class='btn-title'>AUD</div><div class='btn-sub'>Análisis de causas raíz</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' rx='2'/><path d='M8 9h8M8 13h8M8 17h4'/></svg></div><div class='btn-text'><div class='btn-title'>Resumen KPIs</div><div class='btn-sub'>Vista consolidada de indicadores</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='2.5'/><path d='M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2'/></svg></div><div class='btn-text'><div class='btn-title'>TRK LIVE</div><div class='btn-sub'>Indicadores en directo</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			      </div>
+			
+			      <div class='section-card'>
+			        <div class='section-label'>Post-It</div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><path d='M5 4h14v13l-5 5H5z'/><path d='M14 17v5l5-5z'/></svg></div><div class='btn-text'><div class='btn-title'>Post-It</div><div class='btn-sub'>Notas y comentarios activos</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><path d='M3 17l6-6 4 4 8-8'/><path d='M21 7v6'/></svg></div><div class='btn-text'><div class='btn-title'>Seguimiento Defectos</div><div class='btn-sub'>Trazabilidad de defectos</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			      </div>
+			    </div>
+			
+			    <div class='right-col'>
+			      <div class='section-card'>
+			        <div class='section-label'>Buscador Defectos</div>
+			        <div class='nav-btn'><div class='btn-icon'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='6'/><path d='M20 20l-4.5-4.5'/></svg></div><div class='btn-text'><div class='btn-title'>Buscador Defectos</div><div class='btn-sub'>Localización avanzada</div></div><div class='btn-arrow'><svg viewBox='0 0 10 10'><polyline points='3,2 7,5 3,8'/></svg></div></div>
+			      </div>
+			
+			    </div>
+			  </div>
+			
+			</div>
+			"
+			```
+		displayFolder: Auxiliares
+		lineageTag: ecdbd0f1-4c4d-42ea-a52a-e3bcdd7a38cc
+
+	column PAGINA
+		dataType: string
+		lineageTag: 95739a1d-cd6c-4687-b777-5454133806b2
+		summarizeBy: none
+		sourceColumn: PAGINA
+
+		annotation SummarizationSetBy = Automatic
+
+	column HTML
+		dataType: string
+		lineageTag: fd47fc84-78f4-4e1b-a46f-9a2a0bac5cce
+		summarizeBy: none
+		sourceColumn: HTML
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HTML = m
+		mode: import
+		source = #table(type table [PAGINA = text, HTML = text], {{"MENU", ""}})
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

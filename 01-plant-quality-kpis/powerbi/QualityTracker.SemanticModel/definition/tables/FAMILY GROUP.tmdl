@@ -1,0 +1,74 @@
+table 'FAMILY GROUP'
+	lineageTag: 999e1843-8503-4e1d-8156-6a9308d41c48
+
+	column SIT
+		dataType: string
+		lineageTag: 2c3f5d87-9ca0-4ef9-9dd6-683b7b40970d
+		summarizeBy: none
+		sourceColumn: SIT
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_ATR_FAM
+		dataType: double
+		lineageTag: 4eebf8aa-9422-4870-b1e9-8fad4a59fa46
+		summarizeBy: none
+		sourceColumn: ID_ATR_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LIB_GRP_FAM
+		dataType: string
+		lineageTag: 297e787e-7fd9-416d-b95e-a89db37fd9d4
+		summarizeBy: none
+		sourceColumn: LIB_GRP_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Modelo_coche =
+			
+			SWITCH(
+			    TRUE(),
+			    SEARCH("Alpha", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "Alpha",
+			    SEARCH("NVX K10", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "K10",
+			    SEARCH("NVX K05", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "K05",
+			    SEARCH("PLAT Q1H", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "Q1H",
+			    SEARCH("R20", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "R20",
+			    SEARCH("eR20", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "R20",
+			    SEARCH("Orion", 'FAMILY GROUP'[LIB_GRP_FAM], 1, 0) > 0, "Orion",
+			    "(Sin clasificar)")
+		lineageTag: aa52e2e3-6067-4704-bd67-60d89d25b495
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Motorización =
+			
+			SWITCH(
+			    TRUE(),
+			    LEFT([LIB_GRP_FAM],1) = "e" || CONTAINSSTRING([LIB_GRP_FAM], "elec") || CONTAINSSTRING([LIB_GRP_FAM], "Q1H"), "Eléctrico",
+			    CONTAINSSTRING([LIB_GRP_FAM], "MHEV"), "Híbrido MHEV",
+			    CONTAINSSTRING([LIB_GRP_FAM], "TH"), "Térmico",
+			    "Sin clasificar"
+			)
+		lineageTag: 7902e6e3-56b6-4179-8eee-7a3015792985
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'FAMILY GROUP' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "FAMILY_GROUP.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"SIT", type text}, {"ID_ATR_FAM", type number}, {"LIB_GRP_FAM", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

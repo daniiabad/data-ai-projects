@@ -1,0 +1,42 @@
+table 'COMP METRICA'
+	lineageTag: 2e191ba6-90c6-4147-b4f2-426e6b73985b
+
+	column METRICA
+		dataType: string
+		lineageTag: d17ea361-328c-46fa-9e02-29c5c7e971e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [METRICA]
+		sortByColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN
+		dataType: int64
+		formatString: 0
+		lineageTag: 334c511e-2986-4b46-83ff-a5dcd32cedfe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ORDEN]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MEJOR_ALTO
+		dataType: int64
+		formatString: 0
+		lineageTag: 578b2100-7024-40db-b435-35bc815565dd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MEJOR_ALTO]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'COMP METRICA' = calculated
+		mode: import
+		source =
+				-- MEJOR_ALTO = 1: un valor más alto es mejor (RFT); 0: más bajo es mejor (DPU, AUD)
+				DATATABLE (
+				    "METRICA", STRING, "ORDEN", INTEGER, "MEJOR_ALTO", INTEGER,
+				    { { "DPU", 1, 0 }, { "RFT EOL", 2, 1 }, { "RFT", 3, 1 }, { "AUD", 4, 0 } }
+				)
+

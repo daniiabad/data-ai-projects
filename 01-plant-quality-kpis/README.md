@@ -119,6 +119,7 @@ The last row is the lesson of the original project. A first validation reported 
   - Genie;
   - AI/BI dashboards (generated from Python, `tools/build_dashboard.py`);
   - Declarative Automation Bundles.
+- Power BI: PBIP/PBIR, TMDL semantic model, DAX, Power Query (M).
 - Python 3: the generator uses only the standard library; pandas and matplotlib for the local preview; Pillow for the diagram.
 
 ## Screenshots
@@ -151,6 +152,30 @@ Charts computed with `tools/local_preview.py` from the synthetic data. It applie
 ![Genie answer with chart](images/genie_chat.jpg)
 
 Tested end to end on Databricks Free Edition: bundle deployed, job run (130 production days landed, KPI checks passing), metric view queried, every example SQL executed, and the dashboard published with every widget rendering.
+
+## Power BI report — Quality Tracker
+[`powerbi/`](powerbi/) holds a real plant quality report, published as a **Power BI project (PBIP)** so it can be read and diffed as text: report pages in PBIR JSON, semantic model in **TMDL**. It is a subset of the original report, with every name, code, link and person removed and the data sources replaced by synthetic CSV files.
+
+- **Semantic model:** 48 tables, 45 relationships, 212 DAX measures, 20 calculated tables (calendar, field parameters, comparison axes, Pareto views).
+- **KPIs:**
+  - **DPU**: defects per unit at two gates, end of line (DPUM) and final check (DPUT), with an "extended" mode that adds the last-check circuits;
+  - **RFT**: right first time, cars that pass the gate with no defect;
+  - **AUD**: customer-audit defects per audited car.
+- **Pages kept:** menu, DPU, RFT, KPI summary, defect follow-up with breakpoints (post-its), defect and comment search, plus four tooltip pages.
+- **What the report does:** daily, weekly and monthly views with "last 6 days / weeks / months" charts; a Pareto of defects by location × nature; change windows (engineering changes) that split vehicles into before and after; post-it cards and alerts linked to recurring defects; repair-time filter; drill to the defect sheet.
+- **Data:** every Power Query source reads `DataFolder & "<table>.csv"`. `powerbi/generate_data.py` writes those CSVs (standard library only, seeded): about 18k vehicles, 36k gate passes, 15k defects and 260 post-its over 120 working days that end yesterday, because the calendar and the "yesterday" button are relative to today.
+
+| | |
+|---|---|
+| ![Menu](images/pbi-menu.png) | ![DPU](images/pbi-dpu.png) |
+| ![RFT](images/pbi-rft.png) | ![KPI summary](images/pbi-resumen-kpis.png) |
+| ![Defect follow-up](images/pbi-seguimiento.png) | ![Comment search](images/pbi-buscador.png) |
+
+To open it in Power BI Desktop (PBIP preview features on):
+```bash
+python powerbi/generate_data.py            # writes powerbi/data/*.csv
+```
+Open `powerbi/QualityTracker.pbip`, set the `DataFolder` parameter to the absolute path of `powerbi/data/` (with the trailing backslash) and refresh.
 
 ## Testing the agent
 `tools/test_genie.py` asks the Genie space **33 questions** through the Conversation API. It checks each answer against ground truth computed with independent SQL on the gold tables, never against Genie's own SQL.

@@ -1,0 +1,4 @@
+expression DataFolder = "C:\data\quality-tracker\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6c0d1f9e-5a77-4a39-9d43-2f1f3a9c7b10
+
+	annotation PBI_ResultType = Text

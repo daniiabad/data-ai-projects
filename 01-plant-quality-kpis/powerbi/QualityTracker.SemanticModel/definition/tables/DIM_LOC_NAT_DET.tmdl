@@ -1,0 +1,53 @@
+table DIM_LOC_NAT_DET
+	lineageTag: 6e99508d-47ed-4cd6-b0e1-63a952120b42
+
+	column CLAVE
+		lineageTag: c40156fc-ef8e-426f-abb5-72e42c616c68
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CLAVE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria =
+			
+			LOOKUPVALUE (
+			    MAPEO_CATEGORIA_DET[categoria],
+			    MAPEO_CATEGORIA_DET[CLAVE], DIM_LOC_NAT_DET[CLAVE]
+			)
+		lineageTag: 3d49c395-f2dc-46bb-89f3-f95626fb0ef6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FAMILIA_COMP =
+			-- FAMILIA del MAPEO para la página Comparativa: sin hueco en blanco
+			VAR _v = LOOKUPVALUE ( MAPEO_CATEGORIA_DET[FAMILIA], MAPEO_CATEGORIA_DET[CLAVE], DIM_LOC_NAT_DET[CLAVE] )
+			RETURN IF ( DIM_LOC_NAT_DET[CLAVE] = "Sin datos" || LEFT ( DIM_LOC_NAT_DET[CLAVE], 3 ) = "# |", "Sin analizar", IF ( ISBLANK ( _v ) || _v = "", "Sin familia", _v ) )
+		lineageTag: b2520fed-0ab5-488e-881f-7fed096122c8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUBFAMILIA_COMP =
+			-- SUBFAMILIA del MAPEO para la página Comparativa: sin hueco en blanco
+			VAR _v = LOOKUPVALUE ( MAPEO_CATEGORIA_DET[SUBFAMILIA], MAPEO_CATEGORIA_DET[CLAVE], DIM_LOC_NAT_DET[CLAVE] )
+			RETURN IF ( DIM_LOC_NAT_DET[CLAVE] = "Sin datos" || LEFT ( DIM_LOC_NAT_DET[CLAVE], 3 ) = "# |", "Sin analizar", IF ( ISBLANK ( _v ) || _v = "", "Sin subfamilia", _v ) )
+		lineageTag: 8f086e8d-7919-4ae8-970a-327ce30cee43
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_LOC_NAT_DET = calculated
+		mode: import
+		source =
+				
+				DISTINCT (
+				    UNION (
+				        DISTINCT ( SELECTCOLUMNS ( 'HISTORICO DEFECTOS', "CLAVE", 'HISTORICO DEFECTOS'[LOC_NAT_DET] ) ),
+				        DISTINCT ( SELECTCOLUMNS ( 'HISTORICO_PI',       "CLAVE", 'HISTORICO_PI'[LOC_NAT_DET] ) )
+				    )
+				)
+
+	annotation PBI_Id = f837897608964b5792556f0552d4e383
+

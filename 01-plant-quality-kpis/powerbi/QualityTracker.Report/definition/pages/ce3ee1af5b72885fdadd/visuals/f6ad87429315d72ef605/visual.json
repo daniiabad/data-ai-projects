@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "f6ad87429315d72ef605",
+  "position": {
+    "x": 60,
+    "y": 1230,
+    "z": 29000,
+    "height": 1120,
+    "width": 2880,
+    "tabOrder": 31000
+  },
+  "visualGroup": {
+    "displayName": "Group ANA",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

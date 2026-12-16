@@ -1,0 +1,271 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "03341907c3eac912e555",
+  "displayName": "RESUMEN KPIS",
+  "displayOption": "FitToPage",
+  "height": 3200,
+  "width": 3000,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1c7c3a88d9373e7d5131",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HISTORICO DEFECTOS"
+              }
+            },
+            "Property": "KPI"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "66049b90e20b7d524206",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FAMILY GROUP"
+              }
+            },
+            "Property": "LIB_GRP_FAM"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "FAMILY GROUP",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "f"
+                              }
+                            },
+                            "Property": "LIB_GRP_FAM"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "null"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'(NO)'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'(OV)'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Sigma-MHEV'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Sigma-TH'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Tau-MHEV'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'eSigma'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'eTau'"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Usine'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "aa31f97e574b5ff75d42",
+    "type": "Default",
+    "parameters": []
+  },
+  "objects": {
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EAEBF3'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "390L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "ee0add22bfb0ca1aa59e",
+      "target": "8d3ca3f5a582ed440c90",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ee0add22bfb0ca1aa59e",
+      "target": "5747ba70b2c2d9a7b7a2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ee0add22bfb0ca1aa59e",
+      "target": "d485ea18ddc08e5c19ce",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ee0add22bfb0ca1aa59e",
+      "target": "2827f0f1044c2cf203a6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d485ea18ddc08e5c19ce",
+      "target": "ee0add22bfb0ca1aa59e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d485ea18ddc08e5c19ce",
+      "target": "b49a0157526877f52213",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d485ea18ddc08e5c19ce",
+      "target": "5747ba70b2c2d9a7b7a2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d485ea18ddc08e5c19ce",
+      "target": "2827f0f1044c2cf203a6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2827f0f1044c2cf203a6",
+      "target": "d485ea18ddc08e5c19ce",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2827f0f1044c2cf203a6",
+      "target": "8d3ca3f5a582ed440c90",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2827f0f1044c2cf203a6",
+      "target": "b49a0157526877f52213",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2827f0f1044c2cf203a6",
+      "target": "ee0add22bfb0ca1aa59e",
+      "type": "NoFilter"
+    }
+  ]
+}

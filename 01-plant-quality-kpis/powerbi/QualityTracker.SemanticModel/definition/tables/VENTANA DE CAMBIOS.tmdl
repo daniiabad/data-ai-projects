@@ -1,0 +1,59 @@
+/// Eventos de ventana de cambios del Excel de Calidad (una fila por evento) mas 'Antes de <primer evento>'.
+/// La ventana de cada coche la calcula VEHICULO[VENTANA]; esta tabla filtra VEHICULO por esa columna.
+table 'VENTANA DE CAMBIOS'
+	lineageTag: 6d3784e5-3ee8-4ff7-b69b-e9758ec9d7ac
+
+	/// Nombre del evento (F03/26, F07/26...) o 'Antes de <primer evento>'
+	column VENTANA = 'VENTANA DE CAMBIOS'[EVENTO]
+		lineageTag: 4eedfa13-416a-462a-acee-46c1744d49f2
+		summarizeBy: none
+		sortByColumn: VENTANA_ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column EVENTO
+		dataType: string
+		isHidden
+		lineageTag: 9955fa80-5994-45e0-84fb-d909e8bb750e
+		summarizeBy: none
+		sourceColumn: EVENTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e82b4df-2a1a-41e2-986d-16d37654c587
+		summarizeBy: none
+		sourceColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Orden cronologico (ver NOMENCLATURA VENTANAS[ORDEN]); 'Antes de...' va primero
+	column VENTANA_ORDEN = 'VENTANA DE CAMBIOS'[ORDEN]
+		isHidden
+		formatString: 0
+		lineageTag: 73ea2400-791e-44a2-b061-043c623f1eea
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'VENTANA DE CAMBIOS' = m
+		mode: import
+		queryGroup: 'DIMENSIONES VEHICULOS'
+		source =
+				let
+				    // Mismo Excel que NOMENCLATURA VENTANAS: un evento por nombre, con el menor orden de sus codigos
+				    Codigos = #"NOMENCLATURA VENTANAS",
+				    Eventos = Table.Group(Codigos, {"NOMBRE_EVENTO"}, {{"ORDEN", each List.Min([ORDEN]), Int64.Type}}),
+				    Renombra = Table.RenameColumns(Eventos, {{"NOMBRE_EVENTO", "EVENTO"}}),
+				    Primero = Table.First(Table.Sort(Renombra, {{"ORDEN", Order.Ascending}})),
+				    // Coches que aun no han pasado ningun evento del Excel (VEHICULO[VENTANA] usa el mismo texto)
+				    Antes = #table(type table [EVENTO = text, ORDEN = Int64.Type], if Primero = null then {} else {{"Antes de " & Primero[EVENTO], 0}}),
+				    Resultado = Table.Combine({Antes, Renombra})
+				in
+				    Resultado
+
+	annotation PBI_ResultType = Table
+

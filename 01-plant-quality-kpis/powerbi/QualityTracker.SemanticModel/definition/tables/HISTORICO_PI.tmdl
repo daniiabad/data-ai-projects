@@ -1,0 +1,536 @@
+table HISTORICO_PI
+	lineageTag: 0107822c-9cc5-4880-b89a-08cf60931efe
+
+	measure Titulo_PostIts = "POST ITS ABIERTOS (" & FORMAT ( [# Post-its abiertos], "#,##0", "es-ES" ) & ")"
+		displayFolder: Textos dinamicos
+		lineageTag: 929048e5-0d76-4e3c-8b25-0cec59bcab9d
+
+	measure '# Post-its abiertos' = COUNTROWS ( 'HISTORICO_PI' )
+		formatString: 0
+		displayFolder: Auxiliares
+		lineageTag: 9feef4e2-15f6-4f4f-acd2-73d32073b668
+
+	measure Titulo_PostIts_NatLocAna =
+			
+			VAR _sel   = SELECTEDVALUE ( DIM_LOC_NAT_ANA[CLAVE], "TODAS" )
+			VAR _filas = COUNTROWS ( 'HISTORICO_PI' )
+			RETURN
+			    "ALERTAS POST ITS CON NAT Y LOC ANA: "
+			        & _sel
+			        & " (" & FORMAT ( _filas, "#,##0", "es-ES" ) & ")"
+		displayFolder: Textos dinamicos
+		lineageTag: 06ee0e5a-6e8e-4ef5-82fa-18205d70f70a
+
+	measure Titulo_PostIts_NatLocDet =
+			
+			VAR _sel   = SELECTEDVALUE ( DIM_LOC_NAT_DET[CLAVE], "TODAS" )
+			VAR _filas = COUNTROWS ( 'HISTORICO_PI' )
+			RETURN
+			    "ALERTAS POST ITS CON NAT Y LOC DET: "
+			        & _sel
+			        & " (" & FORMAT ( _filas, "#,##0", "es-ES" ) & ")"
+		displayFolder: Textos dinamicos
+		lineageTag: 9d53b54a-a65f-49d5-b638-f339e3ee1b95
+
+	measure '# Post-its' = COUNTROWS ( 'HISTORICO_PI' )
+		formatString: #,0
+		displayFolder: Post-its
+		lineageTag: 5c1e8a42-7b3d-4f10-9a61-0d2e47b8c101
+
+	measure '# Alertas PI' = COUNTROWS ( 'ALERTAS_PI_V2' )
+		formatString: #,0
+		displayFolder: Post-its
+		lineageTag: 5c1e8a42-7b3d-4f10-9a61-0d2e47b8c102
+
+	measure '# PI VOR rojo' = CALCULATE ( COUNTROWS ( 'HISTORICO_PI' ), 'HISTORICO_PI'[estadovor] = "Rojo" )
+		formatString: #,0
+		displayFolder: Post-its
+		lineageTag: 5c1e8a42-7b3d-4f10-9a61-0d2e47b8c103
+
+	measure '# PI VOR amarillo' = CALCULATE ( COUNTROWS ( 'HISTORICO_PI' ), 'HISTORICO_PI'[estadovor] = "Amarillo" )
+		formatString: #,0
+		displayFolder: Post-its
+		lineageTag: 5c1e8a42-7b3d-4f10-9a61-0d2e47b8c104
+
+	measure '# PI VOR verde' = CALCULATE ( COUNTROWS ( 'HISTORICO_PI' ), 'HISTORICO_PI'[estadovor] = "Verde" )
+		formatString: #,0
+		displayFolder: Post-its
+		lineageTag: 5c1e8a42-7b3d-4f10-9a61-0d2e47b8c105
+
+	measure 'Ficha título' = IF ( [Ficha activa] = 0, "BUSCA UN POST-IT", "PI " & SELECTEDVALUE ( 'HISTORICO_PI'[n_post_it], "(" & FORMAT ( DISTINCTCOUNT ( 'HISTORICO_PI'[n_post_it] ), "#,0", "es-ES" ) & " post-its: afina la búsqueda)" ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e02
+
+	measure 'Ficha subtítulo' = IF ( [Ficha activa] = 0, "Escribe el número del post-it o el VIS del coche en los buscadores de la derecha  →", VAR _f = MIN ( 'HISTORICO_PI'[fecha_deteccion] ) RETURN IF ( ISBLANK ( _f ), "", FORMAT ( _f, "dd/mm/yyyy", "es-ES" ) & "  ·  Turno " & CONCATENATEX ( VALUES ( 'HISTORICO_PI'[turno_emisor] ), 'HISTORICO_PI'[turno_emisor], " / " ) & "  ·  Zona de emisión " & CONCATENATEX ( VALUES ( 'HISTORICO_PI'[Zona Emisión] ), 'HISTORICO_PI'[Zona Emisión], " / " ) & "  ·  " & FORMAT ( COUNTROWS ( 'HISTORICO_PI' ), "0" ) & " registro(s)" ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e03
+
+	measure 'Ficha estado' = IF ( [Ficha activa] = 0, "", CONCATENATEX ( VALUES ( 'HISTORICO_PI'[estado_PI] ), 'HISTORICO_PI'[estado_PI], " / " ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e04
+
+	measure 'Ficha VOR' = IF ( [Ficha activa] = 0, "", CONCATENATEX ( VALUES ( 'HISTORICO_PI'[estadovor] ), 'HISTORICO_PI'[estadovor], " / " ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e05
+
+	measure 'Ficha color VOR' = IF ( [Ficha activa] = 0, "#FFFFFF00", SWITCH ( SELECTEDVALUE ( 'HISTORICO_PI'[estadovor], "" ), "Rojo", "#D64545", "Amarillo", "#F2B705", "Verde", "#3FA66B", "#6B7494" ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e06
+
+	measure 'Ficha tipo' = IF ( [Ficha activa] = 0, "", CONCATENATEX ( VALUES ( 'HISTORICO_PI'[tipo_post_it] ), 'HISTORICO_PI'[tipo_post_it], " / " ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e07
+
+	measure 'Ficha recurrencia' = IF ( [Ficha activa] = 0, "", "Recurrencia: " & MAX ( 'HISTORICO_PI'[recurrencia] ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e08
+
+	measure 'Ficha activa' = IF ( ISFILTERED ( 'HISTORICO_PI'[buscar_nro] ) || ISFILTERED ( 'HISTORICO_PI'[VIS] ) || ISFILTERED ( 'HISTORICO_PI'[buscar_pi] ) || ISFILTERED ( 'HISTORICO_PI'[n_post_it] ), 1, 0 )
+		formatString: 0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e21
+
+	measure 'Ficha color estado' = IF ( [Ficha activa] = 0, "#FFFFFF00", "#243782" )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e23
+
+	measure 'Ficha color tipo' = IF ( [Ficha activa] = 0, "#FFFFFF00", "#4A6FD4" )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e24
+
+	measure 'Ficha color recurrencia' = IF ( [Ficha activa] = 0, "#FFFFFF00", "#6B7494" )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e25
+
+	measure 'Ficha coches' = IF ( [Ficha activa] = 0, BLANK (), DISTINCTCOUNT ( 'HISTORICO_PI'[VIS] ) )
+		formatString: #,0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e11
+
+	measure 'Ficha zonas detección' = IF ( [Ficha activa] = 0, BLANK (), DISTINCTCOUNT ( 'HISTORICO_PI'[deteccion] ) )
+		formatString: #,0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e12
+
+	measure 'Ficha zonas emisión' = IF ( [Ficha activa] = 0, BLANK (), DISTINCTCOUNT ( 'HISTORICO_PI'[Zona Emisión] ) )
+		formatString: #,0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e13
+
+	measure 'Ficha días desde detección' = IF ( [Ficha activa] = 0, BLANK (), IF ( ISBLANK ( MIN ( 'HISTORICO_PI'[fecha_deteccion] ) ), BLANK (), DATEDIFF ( MIN ( 'HISTORICO_PI'[fecha_deteccion] ), TODAY (), DAY ) ) )
+		formatString: #,0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e14
+
+	measure 'Ficha detectado' = IF ( [Ficha activa] = 0, BLANK (), CONCATENATEX ( SUMMARIZE ( 'HISTORICO_PI', 'HISTORICO_PI'[localizacion_detectado], 'HISTORICO_PI'[naturaleza_detectado] ), 'HISTORICO_PI'[localizacion_detectado] & "  ·  " & 'HISTORICO_PI'[naturaleza_detectado], "   |   " ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e15
+
+	measure 'Ficha dónde' = IF ( [Ficha activa] = 0, BLANK (), CONCATENATEX ( SUMMARIZE ( 'HISTORICO_PI', 'HISTORICO_PI'[deteccion], 'HISTORICO_PI'[Zona Emisión] ), 'HISTORICO_PI'[deteccion] & "  →  " & 'HISTORICO_PI'[Zona Emisión], "   |   " ) )
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e16
+
+	measure 'Ficha alertas' = IF ( [Ficha activa] = 0, BLANK (), [# Alertas PI] )
+		formatString: #,0
+		displayFolder: Ficha
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e26
+
+	column n_post_it
+		dataType: int64
+		formatString: 0
+		lineageTag: 911da95e-5d2c-4f47-b85f-299176f6cbde
+		summarizeBy: none
+		sourceColumn: n_post_it
+
+		annotation SummarizationSetBy = Automatic
+
+	column VIS
+		dataType: string
+		lineageTag: bcbf4837-09f6-442d-8707-c7fb80466d4a
+		summarizeBy: none
+		sourceColumn: VIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column imputacion
+		dataType: string
+		lineageTag: 2f42a101-c66a-4afe-bf6d-284e20ea1695
+		summarizeBy: none
+		sourceColumn: imputacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column tomado_en_cta
+		dataType: string
+		lineageTag: f122ba70-19a5-45cd-b6e4-7dc51cf52d6c
+		summarizeBy: none
+		sourceColumn: tomado_en_cta
+
+		annotation SummarizationSetBy = Automatic
+
+	column emisor
+		dataType: string
+		lineageTag: c4617ab0-b87a-498b-bc9f-0429669f180d
+		summarizeBy: none
+		sourceColumn: emisor
+
+		annotation SummarizationSetBy = Automatic
+
+	column nore_hora
+		dataType: string
+		lineageTag: 6b4348cb-922d-4d27-8414-39ff03ffcfaa
+		summarizeBy: none
+		sourceColumn: nore_hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_POST_IT
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fdf6b48-1104-4bf9-b275-3a4ae865a40b
+		summarizeBy: none
+		sourceColumn: ID_POST_IT
+
+		annotation SummarizationSetBy = Automatic
+
+	column recurrencia
+		dataType: int64
+		formatString: 0
+		lineageTag: 44f8914e-c794-41e6-8bb4-95f190fd690a
+		summarizeBy: sum
+		sourceColumn: recurrencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_deteccion
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3c5308a8-9bc9-41cf-a079-4708f997d560
+		summarizeBy: none
+		sourceColumn: fecha_deteccion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hora_deteccion
+		dataType: dateTime
+		formatString: Long Time
+		lineageTag: 3042771b-df7b-4795-b338-60fc2d36e202
+		summarizeBy: none
+		sourceColumn: hora_deteccion
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column deteccion
+		dataType: string
+		lineageTag: d3d4bdc9-c4be-497b-b917-52e4d7755b60
+		summarizeBy: none
+		sourceColumn: deteccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column turno_emisor
+		dataType: string
+		lineageTag: ec9a5c04-6c75-4ce9-bd86-cb08f33e0b92
+		summarizeBy: none
+		sourceColumn: turno_emisor
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_post_it
+		dataType: string
+		lineageTag: f9191d5f-0051-4440-8c8c-7353904e20fe
+		summarizeBy: none
+		sourceColumn: tipo_post_it
+
+		annotation SummarizationSetBy = Automatic
+
+	column localizacion_detectado
+		dataType: string
+		lineageTag: c482b663-7da1-40b7-ac3f-97f863ec40f4
+		summarizeBy: none
+		sourceColumn: localizacion_detectado
+
+		annotation SummarizationSetBy = Automatic
+
+	column naturaleza_detectado
+		dataType: string
+		lineageTag: 2ab9b9e7-c555-4e6d-8252-4e2f1786c7b8
+		summarizeBy: none
+		sourceColumn: naturaleza_detectado
+
+		annotation SummarizationSetBy = Automatic
+
+	column localizacion_real
+		dataType: string
+		lineageTag: ac7df9cd-3ee5-45dd-81f1-ef035a80605e
+		summarizeBy: none
+		sourceColumn: localizacion_real
+
+		annotation SummarizationSetBy = Automatic
+
+	column naturaleza_real
+		dataType: string
+		lineageTag: 559b035d-92a4-49e3-83c8-0f0f10a169ca
+		summarizeBy: none
+		sourceColumn: naturaleza_real
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_PI
+		dataType: string
+		lineageTag: 83e24a6a-c97f-4224-9026-4ab0d5b5dfdb
+		summarizeBy: none
+		sourceColumn: estado_PI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'veh garant'
+		dataType: string
+		lineageTag: 2f2ec60a-61eb-433e-8f2f-12463ffdbb13
+		summarizeBy: none
+		sourceColumn: veh garant
+
+		annotation SummarizationSetBy = Automatic
+
+	column url_postit
+		dataType: string
+		lineageTag: fb68b825-7285-486f-8936-c0239b171b74
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_postit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Zona Emisión'
+		dataType: string
+		lineageTag: 83c5d16a-e995-4fa0-bb36-4dd5801ef2ac
+		summarizeBy: none
+		sourceColumn: Zona Emisión
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_ANA =
+			
+			VAR _loc = TRIM ( 'HISTORICO_PI'[localizacion_real] )
+			VAR _nat = TRIM ( 'HISTORICO_PI'[naturaleza_real] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _loc ) && NOT ISBLANK ( _nat ),
+			        _loc & " | " & _nat,
+			        COALESCE ( _loc, _nat, "Sin datos" )
+			    )
+		lineageTag: cbf7f06d-4200-4618-b29b-a9a745961d02
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_DET =
+			
+			VAR _loc = TRIM ( 'HISTORICO_PI'[localizacion_detectado] )
+			VAR _nat = TRIM ( 'HISTORICO_PI'[naturaleza_detectado] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _loc ) && NOT ISBLANK ( _nat ),
+			        _loc & " | " & _nat,
+			        COALESCE ( _loc, _nat, "Sin datos" )
+			    )
+		lineageTag: 562607ba-a98f-4cea-9bab-73c9d5a05906
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column comentarios_analisis
+		dataType: string
+		lineageTag: e5795fe5-8401-4e4c-b459-8778a0f9c708
+		summarizeBy: none
+		sourceColumn: comentarios_analisis
+
+		annotation SummarizationSetBy = Automatic
+
+	column estadovor
+		dataType: string
+		lineageTag: e88e8d05-760c-4a78-afd3-f0da1f1c43f1
+		summarizeBy: none
+		sourceColumn: estadovor
+
+		annotation SummarizationSetBy = Automatic
+
+	column nalertastotales
+		dataType: string
+		lineageTag: 26164c80-6cf2-42e7-a2f1-b086ee78b770
+		summarizeBy: none
+		sourceColumn: nalertastotales
+
+		annotation SummarizationSetBy = Automatic
+
+	column FECHA_TURNO_PI =
+			
+			VAR _hora = HOUR ( 'HISTORICO_PI'[hora_deteccion] )
+			RETURN
+			    IF ( _hora < 6,
+			         'HISTORICO_PI'[fecha_deteccion] - 1,
+			         'HISTORICO_PI'[fecha_deteccion] )
+		formatString: General Date
+		lineageTag: fd90dec7-2a9a-49dc-865b-4b7ade91a695
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column medidas
+		dataType: string
+		lineageTag: c6992260-4ddd-422f-8e0f-c3a0df1b7735
+		summarizeBy: none
+		sourceColumn: medidas
+
+		annotation SummarizationSetBy = Automatic
+
+	column nore_hora_eol
+		dataType: string
+		lineageTag: 88be9826-af87-4854-8f0e-1e99f616fb57
+		summarizeBy: none
+		sourceColumn: nore_hora_eol
+
+		annotation SummarizationSetBy = Automatic
+
+	column piloto
+		dataType: string
+		lineageTag: 1560f008-5c2f-4ab1-b978-38ce59de7ea6
+		summarizeBy: none
+		sourceColumn: piloto
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha
+		dataType: string
+		lineageTag: 7057d7c9-7a8e-404e-a7e6-ba14dfd092c8
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	/// El Post-it tiene alertas. Filtro de las tablas de Post-its (solo los que tienen alertas): como columna,
+	/// porque una medida como filtro de visual o una columna de ALERTAS_PI_V2 en la tabla la dejan colgada
+	column tiene_alertas = NOT ISEMPTY ( RELATEDTABLE ( ALERTAS_PI_V2 ) )
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 278334ef-d19c-42c5-9cbf-526108d8d381
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Filtro «¿campo relleno?» de la página POST-ITS: vacío, solo espacios o «-» cuentan como vacío (NORE-HORA usa «-» cuando no hay dato)
+	column 'Relleno NORE-HORA' = VAR _v = TRIM ( HISTORICO_PI[nore_hora] ) RETURN IF ( _v = "" || _v = "-", "Vacío", "Con dato" )
+		dataType: string
+		displayFolder: Campos rellenos
+		lineageTag: b2e98492-c697-4837-b11c-6c789a483c27
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Filtro «¿campo relleno?» de la página POST-ITS: vacío, solo espacios o «-» cuentan como vacío (NORE-HORA usa «-» cuando no hay dato)
+	column 'Relleno acciones correctoras' = VAR _v = TRIM ( HISTORICO_PI[acciones_correctoras] ) RETURN IF ( _v = "" || _v = "-", "Vacío", "Con dato" )
+		dataType: string
+		displayFolder: Campos rellenos
+		lineageTag: c28d1dd9-9f4f-4fb9-bd6d-f1816211aa7c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Filtro «¿campo relleno?» de la página POST-ITS: vacío, solo espacios o «-» cuentan como vacío (NORE-HORA usa «-» cuando no hay dato)
+	column 'Relleno piloto' = VAR _v = TRIM ( HISTORICO_PI[piloto] ) RETURN IF ( _v = "" || _v = "-", "Vacío", "Con dato" )
+		dataType: string
+		displayFolder: Campos rellenos
+		lineageTag: 2be6072c-c098-478a-9d2b-cbe83985e4a1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Filtro «¿campo relleno?» de la página POST-ITS: vacío, solo espacios o «-» cuentan como vacío (NORE-HORA usa «-» cuando no hay dato)
+	column 'Relleno fecha' = VAR _v = TRIM ( HISTORICO_PI[fecha] ) RETURN IF ( _v = "" || _v = "-", "Vacío", "Con dato" )
+		dataType: string
+		displayFolder: Campos rellenos
+		lineageTag: 0d2c1de8-a435-4788-a419-d52a274ca75e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Texto de búsqueda del buscador de PI: nº de post-it y VIS
+	column buscar_pi = HISTORICO_PI[n_post_it] & " " & HISTORICO_PI[VIS]
+		dataType: string
+		isHidden
+		displayFolder: Post-its
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e01
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column rfs_real
+		dataType: string
+		lineageTag: c6350f59-8c7c-4489-b69e-dedce0dff468
+		summarizeBy: none
+		sourceColumn: rfs_real
+
+		annotation SummarizationSetBy = Automatic
+
+	column buscar_nro = FORMAT ( HISTORICO_PI[n_post_it], "0" )
+		dataType: string
+		isHidden
+		displayFolder: Post-its
+		lineageTag: 9e3a6b10-4c1f-4d58-8f52-3b7a1c2d4e31
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fecha cerrado'
+		dataType: string
+		lineageTag: e8c5e5d2-8569-4280-81ae-39e3590288be
+		summarizeBy: none
+		sourceColumn: fecha cerrado
+
+		annotation SummarizationSetBy = Automatic
+
+	column ult_fecha_alerta
+		dataType: string
+		lineageTag: e6d51e26-146d-4077-9252-ef87b3966483
+		summarizeBy: none
+		sourceColumn: ult_fecha_alerta
+
+		annotation SummarizationSetBy = Automatic
+
+	column acciones_correctoras
+		dataType: string
+		lineageTag: a7bbd02c-860e-46cd-ab73-1201dcf93aba
+		summarizeBy: none
+		sourceColumn: acciones_correctoras
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fecha estado'
+		dataType: string
+		lineageTag: 365832d3-de35-4058-89b2-4ce00c93d980
+		summarizeBy: none
+		sourceColumn: fecha estado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HISTORICO_PI = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "HISTORICO_PI.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"n_post_it", Int64.Type}, {"VIS", type text}, {"imputacion", type text}, {"tomado_en_cta", type text}, {"emisor", type text}, {"nore_hora", type text}, {"ID_POST_IT", Int64.Type}, {"recurrencia", Int64.Type}, {"fecha_deteccion", type datetime}, {"hora_deteccion", type datetime}, {"deteccion", type text}, {"turno_emisor", type text}, {"tipo_post_it", type text}, {"localizacion_detectado", type text}, {"naturaleza_detectado", type text}, {"localizacion_real", type text}, {"naturaleza_real", type text}, {"estado_PI", type text}, {"veh garant", type text}, {"url_postit", type text}, {"Zona Emisión", type text}, {"comentarios_analisis", type text}, {"estadovor", type text}, {"nalertastotales", type text}, {"medidas", type text}, {"nore_hora_eol", type text}, {"piloto", type text}, {"fecha", type text}, {"rfs_real", type text}, {"fecha cerrado", type text}, {"ult_fecha_alerta", type text}, {"acciones_correctoras", type text}, {"fecha estado", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

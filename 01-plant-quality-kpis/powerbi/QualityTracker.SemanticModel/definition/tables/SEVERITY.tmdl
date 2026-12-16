@@ -1,0 +1,43 @@
+table SEVERITY
+	lineageTag: f666539c-3774-408d-9581-d9ce3b1ed502
+
+	column ID_GRV_DEF
+		dataType: double
+		lineageTag: 0ac6f83b-b2bb-47c6-86a4-55ce4805374c
+		summarizeBy: none
+		sourceColumn: ID_GRV_DEF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COD_GRAV
+		dataType: string
+		lineageTag: c1adae82-9b2f-4929-8bd9-626775320865
+		summarizeBy: none
+		sourceColumn: COD_GRAV
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_GRAV_ES
+		dataType: string
+		lineageTag: 0aed4e46-8b7d-4ae9-8734-365ba01bba67
+		summarizeBy: none
+		sourceColumn: LIB_GRAV_ES
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SEVERITY = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "SEVERITY.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_GRV_DEF", type number}, {"COD_GRAV", type text}, {"LIB_GRAV_ES", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

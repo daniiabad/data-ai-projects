@@ -1,0 +1,51 @@
+table 'NAT ANA'
+	lineageTag: 69871b78-e7e4-479f-b293-016f6b1160a0
+
+	column ID_NAT
+		dataType: double
+		lineageTag: 474f8e26-e588-4957-939d-675cfbd005c4
+		summarizeBy: none
+		sourceColumn: ID_NAT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COD_NAT
+		dataType: string
+		lineageTag: 394f4d4e-8cdd-4901-9150-72f50d33b94b
+		summarizeBy: none
+		sourceColumn: COD_NAT
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_NAT_ES
+		dataType: string
+		lineageTag: 90a7fc19-57f1-491e-8a8b-645e777fc2fe
+		summarizeBy: none
+		sourceColumn: LIB_NAT_ES
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_FAM_NAT_ES
+		dataType: string
+		lineageTag: 773807f1-154d-46d1-81fd-78e82e5a5e43
+		summarizeBy: none
+		sourceColumn: LIB_FAM_NAT_ES
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'NAT ANA' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "NAT.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_NAT", type number}, {"COD_NAT", type text}, {"LIB_NAT_ES", type text}, {"LIB_FAM_NAT_ES", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

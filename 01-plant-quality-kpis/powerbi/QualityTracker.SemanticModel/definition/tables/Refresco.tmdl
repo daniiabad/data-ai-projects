@@ -1,0 +1,36 @@
+table Refresco
+	lineageTag: 5a2b58be-2fd1-4603-b0ea-2abcb0ac2c64
+
+	column 'Ultimo Refresco'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2c0a496d-c1b5-4221-80bc-48df8c0d7367
+		summarizeBy: none
+		sourceColumn: Ultimo Refresco
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Refresco = m
+		mode: import
+		source =
+				let
+				    FechaUTC = DateTimeZone.RemoveZone(DateTimeZone.UtcNow()),
+				    Anio = Date.Year(FechaUTC),
+				    // Último domingo de marzo (entra horario verano) y de octubre (sale)
+				    InicioVerano = Date.StartOfWeek(#date(Anio, 3, 31), Day.Sunday),
+				    FinVerano    = Date.StartOfWeek(#date(Anio, 10, 31), Day.Sunday),
+				    EsVerano = FechaUTC >= #datetime(Date.Year(InicioVerano), Date.Month(InicioVerano), Date.Day(InicioVerano), 1, 0, 0)
+				            and FechaUTC <  #datetime(Date.Year(FinVerano), Date.Month(FinVerano), Date.Day(FinVerano), 1, 0, 0),
+				    Offset = if EsVerano then 2 else 1,
+				    FechaLocal = FechaUTC + #duration(0, Offset, 0, 0),
+				    Resultado = #table(
+				        type table [Ultimo Refresco = datetime],
+				        {{ FechaLocal }}
+				    )
+				in
+				    Resultado
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

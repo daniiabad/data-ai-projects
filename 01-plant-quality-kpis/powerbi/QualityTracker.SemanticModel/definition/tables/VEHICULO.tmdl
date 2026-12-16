@@ -1,0 +1,196 @@
+table VEHICULO
+	lineageTag: 791048ef-9b6f-4f4d-be41-91937269182c
+
+	column ID_NOF
+		dataType: double
+		lineageTag: 2f8a7855-04b2-4795-9e21-61b18d362f80
+		summarizeBy: none
+		sourceColumn: ID_NOF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VIS
+		dataType: string
+		lineageTag: b4b3486f-6e26-4592-80b6-81754d4dbdc1
+		summarizeBy: none
+		sourceColumn: VIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_ATR_FAM
+		dataType: double
+		lineageTag: 2599be63-b026-4415-8a03-fff89bffa94d
+		summarizeBy: none
+		sourceColumn: ID_ATR_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_ATR_PRS
+		dataType: double
+		lineageTag: 25151d51-4b3a-44c4-8a43-ad151d73ba16
+		summarizeBy: none
+		sourceColumn: ID_ATR_PRS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COLOR_ID
+		dataType: string
+		lineageTag: df9ea20c-69dc-49c8-8928-f7e6d47a6b14
+		summarizeBy: none
+		sourceColumn: COLOR_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column GEARBOX_ID
+		dataType: string
+		lineageTag: 379ffb0d-3902-4622-a672-0142470225db
+		summarizeBy: none
+		sourceColumn: GEARBOX_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LHD_RHD
+		dataType: string
+		lineageTag: 87b3985f-d2b0-4a6e-912f-4bce0f817e2a
+		summarizeBy: none
+		sourceColumn: LHD_RHD
+
+		annotation SummarizationSetBy = Automatic
+
+	column TRIM_LEVEL
+		dataType: string
+		lineageTag: 569998c0-2438-4c4a-8502-ace4f859ac2a
+		summarizeBy: none
+		sourceColumn: TRIM_LEVEL
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FW4 (1a ventana, anos pares), p. ej. CFW413 00
+	column VENT_W4
+		dataType: string
+		isHidden
+		lineageTag: 21a8169c-feed-4e25-8f34-83babea4644c
+		summarizeBy: none
+		sourceColumn: VENT_W4
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FR7 (2a ventana, anos pares), p. ej. CFW413 00
+	column VENT_R7
+		dataType: string
+		isHidden
+		lineageTag: 1eb1e9b9-bd4c-4713-acf5-a3bba726a0b5
+		summarizeBy: none
+		sourceColumn: VENT_R7
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FR0 (3a ventana, anos pares), p. ej. CFW413 00
+	column VENT_R0
+		dataType: string
+		isHidden
+		lineageTag: 427a720d-ec9d-4614-92a4-8a6778d5cacb
+		summarizeBy: none
+		sourceColumn: VENT_R0
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FR8 (4a ventana, anos pares), p. ej. CFW413 00
+	column VENT_R8
+		dataType: string
+		isHidden
+		lineageTag: 133da854-dd26-4830-9013-735b8f298a08
+		summarizeBy: none
+		sourceColumn: VENT_R8
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FV7 (1a ventana, anos impares), p. ej. CFW413 00
+	column VENT_V7
+		dataType: string
+		isHidden
+		lineageTag: 42c3d547-b989-4751-a073-4df1bd07dc6b
+		summarizeBy: none
+		sourceColumn: VENT_V7
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FV8 (2a ventana, anos impares), p. ej. CFW413 00
+	column VENT_V8
+		dataType: string
+		isHidden
+		lineageTag: b1d9146b-b2c2-40b0-b14b-c2d0e5765a8c
+		summarizeBy: none
+		sourceColumn: VENT_V8
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FV0 (3a ventana, anos impares), p. ej. CFW413 00
+	column VENT_V0
+		dataType: string
+		isHidden
+		lineageTag: 4754db53-3973-4d2c-b2b9-b2ca430aac78
+		summarizeBy: none
+		sourceColumn: VENT_V0
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Codigo de ventana de la clase FV9 (4a ventana, anos impares), p. ej. CFW413 00
+	column VENT_V9
+		dataType: string
+		isHidden
+		lineageTag: ceaf1eff-92a7-4d3f-8c0f-62da908beda4
+		summarizeBy: none
+		sourceColumn: VENT_V9
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Ventana de cambios del coche: el ultimo evento del Excel de Calidad ('NOMENCLATURA VENTANAS') que el coche ya ha pasado,
+	/// es decir, cuyo codigo de su clase ya ha sido sustituido por uno posterior. Sin pasar ninguno: 'Antes de <primer evento>'.
+	/// Coche sin ningun codigo de ventana en el DW: en blanco.
+	column VENTANA =
+			
+			VAR _w4 = MID ( VEHICULO[VENT_W4], 3, 4 )
+			VAR _r7 = MID ( VEHICULO[VENT_R7], 3, 4 )
+			VAR _r0 = MID ( VEHICULO[VENT_R0], 3, 4 )
+			VAR _r8 = MID ( VEHICULO[VENT_R8], 3, 4 )
+			VAR _v7 = MID ( VEHICULO[VENT_V7], 3, 4 )
+			VAR _v8 = MID ( VEHICULO[VENT_V8], 3, 4 )
+			VAR _v0 = MID ( VEHICULO[VENT_V0], 3, 4 )
+			VAR _v9 = MID ( VEHICULO[VENT_V9], 3, 4 )
+			VAR _pasados =
+			    FILTER ( 'NOMENCLATURA VENTANAS',
+			        VAR _cod = 'NOMENCLATURA VENTANAS'[NOMENCLATURA]
+			        -- codigo del coche en la misma clase que el del Excel (W4, R7, R0, R8, V7, V8, V0, V9)
+			        VAR _coche = SWITCH ( LEFT ( _cod, 2 ), "W4", _w4, "R7", _r7, "R0", _r0, "R8", _r8, "V7", _v7, "V8", _v8, "V0", _v0, "V9", _v9, "" )
+			        RETURN _coche <> "" && _coche > _cod )
+			RETURN
+			    IF ( _w4 & _r7 & _r0 & _r8 & _v7 & _v8 & _v0 & _v9 <> "",
+			        IF ( ISEMPTY ( _pasados ),
+			            "Antes de " & MAXX ( TOPN ( 1, 'NOMENCLATURA VENTANAS', 'NOMENCLATURA VENTANAS'[ORDEN], ASC ), 'NOMENCLATURA VENTANAS'[NOMBRE_EVENTO] ),
+			            MAXX ( TOPN ( 1, _pasados, 'NOMENCLATURA VENTANAS'[ORDEN], DESC ), 'NOMENCLATURA VENTANAS'[NOMBRE_EVENTO] ) ) )
+		lineageTag: 510a8388-8135-4995-891a-8ebf108cda15
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition VEHICULO = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "VEHICULO.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_NOF", type number}, {"VIS", type text}, {"ID_ATR_FAM", type number}, {"ID_ATR_PRS", type number}, {"COLOR_ID", type text}, {"GEARBOX_ID", type text}, {"LHD_RHD", type text}, {"TRIM_LEVEL", type text}, {"VENT_W4", type text}, {"VENT_R7", type text}, {"VENT_R0", type text}, {"VENT_R8", type text}, {"VENT_V7", type text}, {"VENT_V8", type text}, {"VENT_V0", type text}, {"VENT_V9", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

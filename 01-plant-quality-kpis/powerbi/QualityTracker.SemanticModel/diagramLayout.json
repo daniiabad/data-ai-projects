@@ -1,0 +1,1462 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 1100
+          },
+          "nodeIndex": "DETECTABILITY",
+          "nodeLineageTag": "4c3e18bc-3bd1-49a0-add2-62ff50f9d73b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 29
+        },
+        {
+          "location": {
+            "x": 3000,
+            "y": 880
+          },
+          "nodeIndex": "FAMILY GROUP",
+          "nodeLineageTag": "999e1843-8503-4e1d-8156-6a9308d41c48",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 3000,
+            "y": 1100
+          },
+          "nodeIndex": "PRESERIE",
+          "nodeLineageTag": "ebac1f0f-9bb8-4d41-a8cf-7ede6e18fab8",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 24
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 1100
+          },
+          "nodeIndex": "SEVERITY",
+          "nodeLineageTag": "f666539c-3774-408d-9581-d9ce3b1ed502",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 18,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 1320
+          },
+          "nodeIndex": "RESPONSBILITY",
+          "nodeLineageTag": "b16e40e9-20cf-4a8f-8721-f569154ebd38",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 36
+        },
+        {
+          "location": {
+            "x": 3900,
+            "y": 0
+          },
+          "nodeIndex": "KPIS",
+          "nodeLineageTag": "f08d5a7a-1259-4e73-b77b-278ed181520c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 31
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 880
+          },
+          "nodeIndex": "NAT DETEC",
+          "nodeLineageTag": "8d59cba8-2beb-4a3e-8a02-d044f07e7754",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 660
+          },
+          "nodeIndex": "LOC DETEC",
+          "nodeLineageTag": "91c60f51-554e-45cf-a40e-b96e29e6d001",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 660
+          },
+          "nodeIndex": "LOC ANA",
+          "nodeLineageTag": "8a778929-a7bf-4c4a-9d6d-8c619f78a8d9",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 880
+          },
+          "nodeIndex": "NAT ANA",
+          "nodeLineageTag": "69871b78-e7e4-479f-b293-016f6b1160a0",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 4200,
+            "y": 0
+          },
+          "nodeIndex": "Tabla_Medidas",
+          "nodeLineageTag": "00984544-53b3-437b-ac93-9b9465d35b4f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 1200,
+            "y": 1760
+          },
+          "nodeIndex": "ALERTAS_PI_V2",
+          "nodeLineageTag": "7f6235ce-e85a-4d97-8579-0ebb095762fd",
+          "size": {
+            "height": 349.7388033841271,
+            "width": 234
+          },
+          "zIndex": 33
+        },
+        {
+          "location": {
+            "x": 1800,
+            "y": 1760
+          },
+          "nodeIndex": "NORES_GARANT_PI",
+          "nodeLineageTag": "46187157-16a3-441f-98db-0b43a2533360",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 38,
+          "expandedHeight": 747.65073489013594
+        },
+        {
+          "location": {
+            "x": 4200,
+            "y": 660
+          },
+          "nodeIndex": "FiltroTiempoRep>60",
+          "nodeLineageTag": "3d24498a-5134-4eb8-9318-4ad75f8cda5a",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 1500,
+            "y": 1760
+          },
+          "nodeIndex": "HISTORICO_PI",
+          "nodeLineageTag": "0107822c-9cc5-4880-b89a-08cf60931efe",
+          "size": {
+            "height": 320,
+            "width": 234
+          },
+          "zIndex": 37,
+          "expandedHeight": 466.43649780773558
+        },
+        {
+          "location": {
+            "x": 3900,
+            "y": 660
+          },
+          "nodeIndex": "Límite Tiempo Rep",
+          "nodeLineageTag": "7661be99-c9c4-4dbd-a72a-88a2ac8d0747",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 3000,
+            "y": 660
+          },
+          "nodeIndex": "COLOR",
+          "nodeLineageTag": "8c6dd3dc-5402-4726-b113-e8ef478960ac",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 2400,
+            "y": 1100
+          },
+          "nodeIndex": "RHD/LHD",
+          "nodeLineageTag": "1aadbad3-e47e-4c63-804d-1f30cd3bead2",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 1320
+          },
+          "nodeIndex": "TIPO_DEFECTO_2",
+          "nodeLineageTag": "974baf9a-1845-46d4-8c23-ad6118efb03a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 2700,
+            "y": 1100
+          },
+          "nodeIndex": "VENTANA DE CAMBIOS",
+          "nodeLineageTag": "6d3784e5-3ee8-4ff7-b69b-e9758ec9d7ac",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 30
+        },
+        {
+          "location": {
+            "x": 2400,
+            "y": 660
+          },
+          "nodeIndex": "CAJA CAMBIOS",
+          "nodeLineageTag": "a38b8d9c-c3a4-41f9-ba8d-71b79ab7d7cc",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1500,
+            "y": 880
+          },
+          "nodeIndex": "HISTORICO DEFECTOS",
+          "nodeLineageTag": "6b21c49c-349b-46a6-9615-604858910a59",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 35
+        },
+        {
+          "location": {
+            "x": 2400,
+            "y": 880
+          },
+          "nodeIndex": "NIVEL DE ACABADO",
+          "nodeLineageTag": "57323ec4-e7e8-4468-b3ea-b9c56970c5af",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 2700,
+            "y": 880
+          },
+          "nodeIndex": "VEHICULO",
+          "nodeLineageTag": "791048ef-9b6f-4f4d-be41-91937269182c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 41
+        },
+        {
+          "location": {
+            "x": 1200,
+            "y": 1100
+          },
+          "nodeIndex": "pasos_puertas",
+          "nodeLineageTag": "a893d549-4069-482e-a474-fabf97d289f3",
+          "size": {
+            "height": 335.15548783749136,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 4200,
+            "y": 220
+          },
+          "nodeIndex": "DSM",
+          "nodeLineageTag": "08b4ca71-4cb3-481d-aa49-e23b965dd4ec",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 40
+        },
+        {
+          "location": {
+            "x": 1800,
+            "y": 1100
+          },
+          "nodeIndex": "AUDITADOS",
+          "nodeLineageTag": "b1f551fb-d962-4483-b24f-5e8d21008457",
+          "size": {
+            "height": 294.3207392751342,
+            "width": 234
+          },
+          "zIndex": 27
+        },
+        {
+          "location": {
+            "x": 3900,
+            "y": 440
+          },
+          "nodeIndex": "HTML",
+          "nodeLineageTag": "ec7cc0de-21d6-4481-9a74-18e5bb310ee4",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1500,
+            "y": 1980
+          },
+          "nodeIndex": "POSTIT_5Fs",
+          "nodeLineageTag": "a81818db-408e-4ba8-a8ee-c65c3de3b30d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 32
+        },
+        {
+          "location": {
+            "x": 1500,
+            "y": 440
+          },
+          "nodeIndex": "Calendario_Maestro",
+          "nodeLineageTag": "85a9c66a-517d-46bb-aeff-b574941301f9",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 39,
+          "expandedHeight": 200
+        },
+        {
+          "location": {
+            "x": 1800,
+            "y": 660
+          },
+          "nodeIndex": "TURNOS",
+          "nodeLineageTag": "92c92d61-8a7b-4947-86eb-0e6accb81b4b",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 28
+        },
+        {
+          "location": {
+            "x": 3900,
+            "y": 220
+          },
+          "nodeIndex": "DIM_KPI_C-DPU",
+          "nodeLineageTag": "35b20a46-f99f-4a43-88a7-f8682df7b175",
+          "size": {
+            "height": 169,
+            "width": 234
+          },
+          "zIndex": 44
+        },
+        {
+          "location": {
+            "x": 4200,
+            "y": 440
+          },
+          "nodeIndex": "Refresco",
+          "nodeLineageTag": "5a2b58be-2fd1-4603-b0ea-2abcb0ac2c64",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 45
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 1980
+          },
+          "nodeIndex": "MAPEO_CATEGORIA_ANA",
+          "nodeLineageTag": "4b00d6a8-7d47-42e0-b9ad-74c25ef1aa60",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 3,
+          "expandedHeight": 173.45684753694513
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 1980
+          },
+          "nodeIndex": "MAPEO_CATEGORIA_DET",
+          "nodeLineageTag": "235c38e8-bbdc-4ed8-9116-5585a9d9c8df",
+          "size": {
+            "height": 104,
+            "width": 290.91369507389527
+          },
+          "zIndex": 34,
+          "expandedHeight": 176
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 1760
+          },
+          "nodeIndex": "DIM_LOC_NAT_ANA",
+          "nodeLineageTag": "50d0b9a3-55c7-4d16-8158-c8c9201fa3bc",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 43
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 1760
+          },
+          "nodeIndex": "DIM_LOC_NAT_DET",
+          "nodeLineageTag": "6e99508d-47ed-4cd6-b0e1-63a952120b42",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 42
+        },
+        {
+          "location": {
+            "x": 300,
+            "y": 1540
+          },
+          "nodeIndex": "TIPO_RFT",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP DPU",
+          "nodeLineageTag": "9264e768-9ea3-45ba-8bcf-840fc4f04c97",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP EJE FAMILIA",
+          "nodeLineageTag": "35f825a2-6eee-4953-a6c3-2351c4c2268f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP EJE SUBFAMILIA",
+          "nodeLineageTag": "ffee4a83-7b9e-4b59-90e9-b35c1a395066",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP METRICA",
+          "nodeLineageTag": "2e191ba6-90c6-4147-b4f2-426e6b73985b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP OPCION 1",
+          "nodeLineageTag": "a0c7f3d5-8064-4886-bac7-75725535811e",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "COMP OPCION 2",
+          "nodeLineageTag": "709817b7-c859-41a5-946f-20363be33281",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "DEFECTOS EOL",
+          "nodeLineageTag": "7f8107c0-80f0-49b7-b644-7cfd62c2ee15",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "VISTA DPU",
+          "nodeLineageTag": "96f41488-46f3-4ae8-91ee-5885c08f09f6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "CALCULO AMPLIADO",
+          "nodeLineageTag": "fc6dcc35-c148-4885-86e0-4f2b035ad5a8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 10,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 1111.7155480129045,
+        "y": 641.68285599590445
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 26
+          },
+          "nodeIndex": "ALERTAS_PI_V2",
+          "nodeLineageTag": "7f6235ce-e85a-4d97-8579-0ebb095762fd",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1193.4483527812392,
+            "y": 987.45320242711841
+          },
+          "nodeIndex": "CAJA CAMBIOS",
+          "nodeLineageTag": "a38b8d9c-c3a4-41f9-ba8d-71b79ab7d7cc",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 2,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 1197.790252815724,
+            "y": 865.52715952677647
+          },
+          "nodeIndex": "COLOR",
+          "nodeLineageTag": "8c6dd3dc-5402-4726-b113-e8ef478960ac",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 3,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 3350.5104608439628,
+            "y": 990.48419044317166
+          },
+          "nodeIndex": "DETECTABILITY",
+          "nodeLineageTag": "4c3e18bc-3bd1-49a0-add2-62ff50f9d73b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 4,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 1192.1382149075575,
+            "y": 725.60475386084386
+          },
+          "nodeIndex": "FAMILY GROUP",
+          "nodeLineageTag": "999e1843-8503-4e1d-8156-6a9308d41c48",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 5,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 38
+          },
+          "nodeIndex": "FiltroTiempoRep>60",
+          "nodeLineageTag": "3d24498a-5134-4eb8-9318-4ad75f8cda5a",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 24,
+          "expandedHeight": 224
+        },
+        {
+          "location": {
+            "x": 2666.823080720867,
+            "y": 956.29022496552977
+          },
+          "nodeIndex": "HISTORICO DEFECTOS",
+          "nodeLineageTag": "6b21c49c-349b-46a6-9615-604858910a59",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 26
+        },
+        {
+          "location": {
+            "x": 2434.7559409355258,
+            "y": 1771.2383887877445
+          },
+          "nodeIndex": "HISTORICO_PI",
+          "nodeLineageTag": "0107822c-9cc5-4880-b89a-08cf60931efe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 28
+        },
+        {
+          "location": {
+            "x": 1954.3649358524121,
+            "y": 115.92968013475112
+          },
+          "nodeIndex": "KPIS",
+          "nodeLineageTag": "f08d5a7a-1259-4e73-b77b-278ed181520c",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 23,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 1954.5370982811251,
+            "y": 38
+          },
+          "nodeIndex": "Límite Tiempo Rep",
+          "nodeLineageTag": "7661be99-c9c4-4dbd-a72a-88a2ac8d0747",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 6,
+          "expandedHeight": 224
+        },
+        {
+          "location": {
+            "x": 3402.8165608968879,
+            "y": 1288.3307897781904
+          },
+          "nodeIndex": "LOC ANA",
+          "nodeLineageTag": "8a778929-a7bf-4c4a-9d6d-8c619f78a8d9",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 7,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 3399.3632056665433,
+            "y": 1429.2367395118179
+          },
+          "nodeIndex": "LOC DETEC",
+          "nodeLineageTag": "91c60f51-554e-45cf-a40e-b96e29e6d001",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 8,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 3408.4359058508635,
+            "y": 1677.2295087782602
+          },
+          "nodeIndex": "NAT ANA",
+          "nodeLineageTag": "69871b78-e7e4-479f-b293-016f6b1160a0",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 9,
+          "expandedHeight": 176
+        },
+        {
+          "location": {
+            "x": 3399.0097425243043,
+            "y": 1542.1248516903618
+          },
+          "nodeIndex": "NAT DETEC",
+          "nodeLineageTag": "8d59cba8-2beb-4a3e-8a02-d044f07e7754",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 10,
+          "expandedHeight": 176
+        },
+        {
+          "location": {
+            "x": 1185.7680775880756,
+            "y": 1159.0047016776932
+          },
+          "nodeIndex": "NIVEL DE ACABADO",
+          "nodeLineageTag": "57323ec4-e7e8-4468-b3ea-b9c56970c5af",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 11,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 2.6046828738501517,
+            "y": 285.82662515981741
+          },
+          "nodeIndex": "NORES_GARANT_PI",
+          "nodeLineageTag": "46187157-16a3-441f-98db-0b43a2533360",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 1473.0532322667275,
+            "y": 1659.9848696404686
+          },
+          "nodeIndex": "PRESERIE",
+          "nodeLineageTag": "ebac1f0f-9bb8-4d41-a8cf-7ede6e18fab8",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 21,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 3203.7914110931142,
+            "y": 825.231338406892
+          },
+          "nodeIndex": "RESPONSBILITY",
+          "nodeLineageTag": "b16e40e9-20cf-4a8f-8721-f569154ebd38",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 15,
+          "expandedHeight": 272
+        },
+        {
+          "location": {
+            "x": 1204.4621475271781,
+            "y": 1500.9123808280187
+          },
+          "nodeIndex": "RHD/LHD",
+          "nodeLineageTag": "1aadbad3-e47e-4c63-804d-1f30cd3bead2",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 16,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 2837.1049698531683,
+            "y": 641.6045629198801
+          },
+          "nodeIndex": "SEVERITY",
+          "nodeLineageTag": "f666539c-3774-408d-9581-d9ce3b1ed502",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 4671.9870899618427,
+            "y": 8.9639176387381028
+          },
+          "nodeIndex": "Tabla_Medidas",
+          "nodeLineageTag": "00984544-53b3-437b-ac93-9b9465d35b4f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 3406.8659328399008,
+            "y": 8.2164941675713763
+          },
+          "nodeIndex": "TIPO_DEFECTO_2",
+          "nodeLineageTag": "974baf9a-1845-46d4-8c23-ad6118efb03a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 1815.377778354874,
+            "y": 978.32232674065858
+          },
+          "nodeIndex": "VEHICULO",
+          "nodeLineageTag": "791048ef-9b6f-4f4d-be41-91937269182c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 27
+        },
+        {
+          "location": {
+            "x": 1179.5334122877789,
+            "y": 1303.8997860978293
+          },
+          "nodeIndex": "VENTANA DE CAMBIOS",
+          "nodeLineageTag": "6d3784e5-3ee8-4ff7-b69b-e9758ec9d7ac",
+          "size": {
+            "height": 152.64576910454002,
+            "width": 234
+          },
+          "zIndex": 19
+        }
+      ],
+      "name": "Layout 1",
+      "zoomValue": 62.336089590424251,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 658.14426474546417,
+        "y": 278.23985176231
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 739.2614670421608,
+            "y": 1313.6691550038718
+          },
+          "nodeIndex": "ALERTAS_PI_V2",
+          "nodeLineageTag": "7f6235ce-e85a-4d97-8579-0ebb095762fd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1842.2878390752335,
+            "y": 1367.8134154452719
+          },
+          "nodeIndex": "AUDITADOS",
+          "nodeLineageTag": "b1f551fb-d962-4483-b24f-5e8d21008457",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 2608.6411551422416,
+            "y": 1033.5703152312865
+          },
+          "nodeIndex": "CAJA CAMBIOS",
+          "nodeLineageTag": "a38b8d9c-c3a4-41f9-ba8d-71b79ab7d7cc",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1573.979825611063,
+            "y": 689.96989879714738
+          },
+          "nodeIndex": "Calendario_Maestro",
+          "nodeLineageTag": "85a9c66a-517d-46bb-aeff-b574941301f9",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 2608.6115975569605,
+            "y": 1214.5504210317868
+          },
+          "nodeIndex": "COLOR",
+          "nodeLineageTag": "8c6dd3dc-5402-4726-b113-e8ef478960ac",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 703.595230602844,
+            "y": 108.84743998897829
+          },
+          "nodeIndex": "DETECTABILITY",
+          "nodeLineageTag": "4c3e18bc-3bd1-49a0-add2-62ff50f9d73b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 2880.346217254882,
+            "y": 784.27116552439975
+          },
+          "nodeIndex": "DIM_KPI_C-DPU",
+          "nodeLineageTag": "35b20a46-f99f-4a43-88a7-f8682df7b175",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 563.50266315362433,
+            "y": 886.01983635292163
+          },
+          "nodeIndex": "DIM_LOC_NAT_ANA",
+          "nodeLineageTag": "50d0b9a3-55c7-4d16-8158-c8c9201fa3bc",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 573.27802607331228,
+            "y": 314.62940324396004
+          },
+          "nodeIndex": "DIM_LOC_NAT_DET",
+          "nodeLineageTag": "6e99508d-47ed-4cd6-b0e1-63a952120b42",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 2885.3287576213429,
+            "y": 1122.2066003128825
+          },
+          "nodeIndex": "DSM",
+          "nodeLineageTag": "08b4ca71-4cb3-481d-aa49-e23b965dd4ec",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 2608.5089838576869,
+            "y": 779.86338408850168
+          },
+          "nodeIndex": "FAMILY GROUP",
+          "nodeLineageTag": "999e1843-8503-4e1d-8156-6a9308d41c48",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 3410.6411551422416,
+            "y": 859.97622763704021
+          },
+          "nodeIndex": "FiltroTiempoRep>60",
+          "nodeLineageTag": "3d24498a-5134-4eb8-9318-4ad75f8cda5a",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 918.42195197336662,
+            "y": 372.82869662036433
+          },
+          "nodeIndex": "HISTORICO DEFECTOS",
+          "nodeLineageTag": "6b21c49c-349b-46a6-9615-604858910a59",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 39
+        },
+        {
+          "location": {
+            "x": 1284.0242648431242,
+            "y": 877.67164437870792
+          },
+          "nodeIndex": "HISTORICO_PI",
+          "nodeLineageTag": "0107822c-9cc5-4880-b89a-08cf60931efe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 3978.6411551422416,
+            "y": 883.97622763704021
+          },
+          "nodeIndex": "HTML",
+          "nodeLineageTag": "ec7cc0de-21d6-4481-9a74-18e5bb310ee4",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 4262.6411551422416,
+            "y": 821.97622763704021
+          },
+          "nodeIndex": "KPIS",
+          "nodeLineageTag": "f08d5a7a-1259-4e73-b77b-278ed181520c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 4546.6411551422416,
+            "y": 859.97622763704021
+          },
+          "nodeIndex": "Límite Tiempo Rep",
+          "nodeLineageTag": "7661be99-c9c4-4dbd-a72a-88a2ac8d0747",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 1206.4628423867964,
+            "y": 670.30682542558543
+          },
+          "nodeIndex": "LOC ANA",
+          "nodeLineageTag": "8a778929-a7bf-4c4a-9d6d-8c619f78a8d9",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 1028.3579900441787,
+            "y": 1233.3589500916933
+          },
+          "nodeIndex": "LOC DETEC",
+          "nodeLineageTag": "91c60f51-554e-45cf-a40e-b96e29e6d001",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 531.10797037564248
+          },
+          "nodeIndex": "MAPEO_CATEGORIA_ANA",
+          "nodeLineageTag": "4b00d6a8-7d47-42e0-b9ad-74c25ef1aa60",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 153.04187802103706,
+            "y": 168.98289952120058
+          },
+          "nodeIndex": "MAPEO_CATEGORIA_DET",
+          "nodeLineageTag": "235c38e8-bbdc-4ed8-9116-5585a9d9c8df",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 1208.2596287714473,
+            "y": 164.95715053158142
+          },
+          "nodeIndex": "NAT ANA",
+          "nodeLineageTag": "69871b78-e7e4-479f-b293-016f6b1160a0",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 628.56008444413033,
+            "y": 657.026287662402
+          },
+          "nodeIndex": "NAT DETEC",
+          "nodeLineageTag": "8d59cba8-2beb-4a3e-8a02-d044f07e7754",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 2608.5608482559146,
+            "y": 1395.6655402762158
+          },
+          "nodeIndex": "NIVEL DE ACABADO",
+          "nodeLineageTag": "57323ec4-e7e8-4468-b3ea-b9c56970c5af",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 24
+        },
+        {
+          "location": {
+            "x": 1496.2819849554351,
+            "y": 301.40251100193973
+          },
+          "nodeIndex": "NORES_GARANT_PI",
+          "nodeLineageTag": "46187157-16a3-441f-98db-0b43a2533360",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 1863.8382418312146,
+            "y": 1010.6417512137466
+          },
+          "nodeIndex": "pasos_puertas",
+          "nodeLineageTag": "a893d549-4069-482e-a474-fabf97d289f3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 26
+        },
+        {
+          "location": {
+            "x": 2057.9286147876519,
+            "y": 1723.3484182666157
+          },
+          "nodeIndex": "PRESERIE",
+          "nodeLineageTag": "ebac1f0f-9bb8-4d41-a8cf-7ede6e18fab8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 27
+        },
+        {
+          "location": {
+            "x": 5682.6411551422416,
+            "y": 919.97622763704021
+          },
+          "nodeIndex": "Refresco",
+          "nodeLineageTag": "5a2b58be-2fd1-4603-b0ea-2abcb0ac2c64",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 28
+        },
+        {
+          "location": {
+            "x": 273.30541802238895,
+            "y": 883.51168394491231
+          },
+          "nodeIndex": "RESPONSBILITY",
+          "nodeLineageTag": "b16e40e9-20cf-4a8f-8721-f569154ebd38",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 29
+        },
+        {
+          "location": {
+            "x": 2322.5477527175553,
+            "y": 597.42754847510651
+          },
+          "nodeIndex": "RHD/LHD",
+          "nodeLineageTag": "1aadbad3-e47e-4c63-804d-1f30cd3bead2",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 30
+        },
+        {
+          "location": {
+            "x": 339.40302710803053,
+            "y": 520.81331605376727
+          },
+          "nodeIndex": "SEVERITY",
+          "nodeLineageTag": "f666539c-3774-408d-9581-d9ce3b1ed502",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 31
+        },
+        {
+          "location": {
+            "x": 5966.6411551422416,
+            "y": 821.97622763704021
+          },
+          "nodeIndex": "Tabla_Medidas",
+          "nodeLineageTag": "00984544-53b3-437b-ac93-9b9465d35b4f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 32
+        },
+        {
+          "location": {
+            "x": 6534.6411551422416,
+            "y": 871.97622763704021
+          },
+          "nodeIndex": "TIPO_DEFECTO_2",
+          "nodeLineageTag": "974baf9a-1845-46d4-8c23-ad6118efb03a",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 33
+        },
+        {
+          "location": {
+            "x": 1860.6948514420815,
+            "y": 332.32608745422726
+          },
+          "nodeIndex": "TIPO_RFT",
+          "nodeLineageTag": "72fbc3b1-af8f-450c-961b-674bfc9a8a6e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 34
+        },
+        {
+          "location": {
+            "x": 1573.8860780373191,
+            "y": 1168.2981713290928
+          },
+          "nodeIndex": "TURNOS",
+          "nodeLineageTag": "92c92d61-8a7b-4947-86eb-0e6accb81b4b",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 35
+        },
+        {
+          "location": {
+            "x": 2153.33484339165,
+            "y": 1089.1529785617254
+          },
+          "nodeIndex": "VEHICULO",
+          "nodeLineageTag": "791048ef-9b6f-4f4d-be41-91937269182c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 38
+        },
+        {
+          "location": {
+            "x": 2436.9132376640346,
+            "y": 1576.9166605018211
+          },
+          "nodeIndex": "VENTANA DE CAMBIOS",
+          "nodeLineageTag": "6d3784e5-3ee8-4ff7-b69b-e9758ec9d7ac",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 36
+        },
+        {
+          "location": {
+            "x": 1552.2423841312511,
+            "y": 1593.95245527408
+          },
+          "nodeIndex": "POSTIT_5Fs",
+          "nodeLineageTag": "a81818db-408e-4ba8-a8ee-c65c3de3b30d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 37
+        }
+      ],
+      "name": "Layout 2",
+      "zoomValue": 56.066734873502234,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Layout 2",
+  "defaultDiagram": "All tables"
+}

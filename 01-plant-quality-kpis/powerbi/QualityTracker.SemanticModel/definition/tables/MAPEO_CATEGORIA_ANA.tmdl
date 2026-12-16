@@ -1,0 +1,73 @@
+table MAPEO_CATEGORIA_ANA
+	lineageTag: 4b00d6a8-7d47-42e0-b9ad-74c25ef1aa60
+
+	column FAMILIA
+		dataType: string
+		lineageTag: 34cb43a3-d1c7-4ff0-98eb-72d7768c8b17
+		summarizeBy: none
+		sourceColumn: FAMILIA
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUBFAMILIA
+		dataType: string
+		lineageTag: ade9d0d9-bbc8-4a36-8598-6e6ef3ca1b7e
+		summarizeBy: none
+		sourceColumn: SUBFAMILIA
+
+		annotation SummarizationSetBy = Automatic
+
+	column QAM
+		dataType: string
+		lineageTag: a32acbfe-2ea2-45bd-a580-799fd55e4376
+		summarizeBy: none
+		sourceColumn: QAM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 5FS
+		dataType: string
+		lineageTag: 81faf297-5563-424e-bbb6-9f1347e607e7
+		summarizeBy: none
+		sourceColumn: 5FS
+
+		annotation SummarizationSetBy = Automatic
+
+	column GARANTIAS
+		dataType: string
+		lineageTag: a834fca9-8f14-4e47-99e6-a6c90a5b8575
+		summarizeBy: none
+		sourceColumn: GARANTIAS
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: d0611b47-1639-4c4e-9525-c748d435c55b
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLAVE
+		dataType: string
+		lineageTag: de5b2be5-8154-4ac8-9e89-443ae06a0322
+		summarizeBy: none
+		sourceColumn: CLAVE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MAPEO_CATEGORIA_ANA = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "MAPEO_CATEGORIA_ANA.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"FAMILIA", type text}, {"SUBFAMILIA", type text}, {"QAM", type text}, {"5FS", type text}, {"GARANTIAS", type text}, {"categoria", type text}, {"CLAVE", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

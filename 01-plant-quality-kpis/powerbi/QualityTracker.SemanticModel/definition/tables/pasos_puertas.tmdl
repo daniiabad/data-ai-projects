@@ -1,0 +1,129 @@
+table pasos_puertas
+	lineageTag: a893d549-4069-482e-a474-fabf97d289f3
+
+	column VIS
+		dataType: string
+		lineageTag: 7e852642-2a59-4089-aecc-c6e0b61326f7
+		summarizeBy: none
+		sourceColumn: VIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_PGN
+		dataType: double
+		lineageTag: e7a02a56-c142-480f-a528-eb7f2cbdd1d3
+		summarizeBy: sum
+		sourceColumn: ID_PGN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_ATR_PRS
+		dataType: double
+		lineageTag: a53ea230-14a0-4689-a74e-608d8d93ede5
+		summarizeBy: sum
+		sourceColumn: ID_ATR_PRS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DAT_PAS
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5d3c63ca-18df-47a4-8b60-4564f44f1773
+		summarizeBy: none
+		sourceColumn: DAT_PAS
+
+		annotation SummarizationSetBy = Automatic
+
+	column NUM_PAS_PGN
+		dataType: double
+		lineageTag: 09a26ddd-685e-409d-b42e-57f698c25cab
+		summarizeBy: sum
+		sourceColumn: NUM_PAS_PGN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FECHA_TURNO
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4a5994a5-a043-4974-9f9a-2ba2c76f50c1
+		summarizeBy: none
+		sourceColumn: FECHA_TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_ATR_FAM
+		dataType: double
+		lineageTag: 65f1326a-db62-4c2b-bc51-90c01e7ea426
+		summarizeBy: sum
+		sourceColumn: ID_ATR_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TURNO
+		dataType: string
+		lineageTag: bd1c2cc5-542c-47a4-84db-1837e85620cb
+		summarizeBy: none
+		sourceColumn: TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_CAL_TRN_QUA
+		dataType: double
+		lineageTag: 49411aac-e5a2-4f74-aa09-ca22ab7e7e90
+		summarizeBy: none
+		sourceColumn: ID_CAL_TRN_QUA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_NOF
+		dataType: double
+		lineageTag: 64521c0c-394c-4e1b-8c21-31f0fa8b26c7
+		summarizeBy: none
+		sourceColumn: ID_NOF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PUERTA = ```
+			
+			IF(
+			    pasos_puertas[ID_PGN] = 1551,
+			    "FIN",
+			    IF(
+			        pasos_puertas[ID_PGN] = 1537,
+			        "EOL",
+			        BLANK()
+			    )
+			)
+			
+			```
+		lineageTag: a5519379-5593-4ece-a8bf-9ba5ababd70b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pasos_puertas = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "pasos_puertas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"VIS", type text}, {"ID_PGN", type number}, {"ID_ATR_PRS", type number}, {"DAT_PAS", type datetime}, {"NUM_PAS_PGN", type number}, {"FECHA_TURNO", type datetime}, {"ID_ATR_FAM", type number}, {"TURNO", type text}, {"ID_CAL_TRN_QUA", type number}, {"ID_NOF", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

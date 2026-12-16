@@ -1,0 +1,43 @@
+table 'LOC ANA'
+	lineageTag: 8a778929-a7bf-4c4a-9d6d-8c619f78a8d9
+
+	column ID_LOC
+		dataType: double
+		lineageTag: 93b5a135-2152-40cd-95ea-fa519eb958e5
+		summarizeBy: none
+		sourceColumn: ID_LOC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COD_LOC
+		dataType: string
+		lineageTag: c3ba7902-4a39-4330-ab6e-3013d1ed0594
+		summarizeBy: none
+		sourceColumn: COD_LOC
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_LOC_ES
+		dataType: string
+		lineageTag: 81a4d4c5-a93e-4039-931a-89ab0571c896
+		summarizeBy: none
+		sourceColumn: LIB_LOC_ES
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'LOC ANA' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "LOC.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_LOC", type number}, {"COD_LOC", type text}, {"LIB_LOC_ES", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

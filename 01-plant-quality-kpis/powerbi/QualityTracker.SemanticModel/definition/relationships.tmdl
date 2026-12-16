@@ -1,0 +1,193 @@
+relationship c43ee572-1916-05d0-c909-80ea5202a556
+	fromColumn: 'HISTORICO DEFECTOS'.ID_LOC_DET
+	toColumn: 'LOC DETEC'.ID_LOC
+
+relationship 5677e6a1-d64d-44cf-a929-4a2aa276bfff
+	fromColumn: 'HISTORICO DEFECTOS'.ID_LOC_ANA
+	toColumn: 'LOC ANA'.ID_LOC
+
+relationship baa0236e-a432-b863-ab69-c5de30d84be9
+	fromColumn: 'HISTORICO DEFECTOS'.ID_NAT_ANA
+	toColumn: 'NAT ANA'.ID_NAT
+
+relationship 377ddec2-5976-9e55-adcb-a404cb9d7df7
+	fromColumn: 'HISTORICO DEFECTOS'.ID_NAT_DET
+	toColumn: 'NAT DETEC'.ID_NAT
+
+relationship f803e483-7c66-340c-69ec-f7f4519fd149
+	fromColumn: 'HISTORICO DEFECTOS'.ID_NOF
+	toColumn: VEHICULO.ID_NOF
+
+relationship 0026723b-e404-d11e-bdd7-0d8d5d2f8ad5
+	fromColumn: VEHICULO.COLOR_ID
+	toColumn: COLOR.VAL
+
+relationship fb11db79-1918-c571-b30b-190cfb607abf
+	fromColumn: VEHICULO.GEARBOX_ID
+	toColumn: 'CAJA CAMBIOS'.VAL
+
+relationship 2dfe0920-aae2-fdf1-598e-bc6b4f1434b7
+	fromColumn: VEHICULO.ID_ATR_FAM
+	toColumn: 'FAMILY GROUP'.ID_ATR_FAM
+
+relationship dcba442f-a0e4-a74a-43c1-4a9534f9df11
+	fromColumn: 'HISTORICO DEFECTOS'.ID_DET_DEF
+	toColumn: DETECTABILITY.ID_DET_DEF
+
+relationship ab968f75-6c2b-ffd0-22fa-c61bd5207b8e
+	fromColumn: 'HISTORICO DEFECTOS'.ID_RSP_NIV
+	toColumn: RESPONSBILITY.ID_RSP_NIV
+
+relationship 67c2c615-47f3-59d0-7348-f24872f3da5c
+	fromColumn: 'HISTORICO DEFECTOS'.ID_GRV_DEF
+	toColumn: SEVERITY.ID_GRV_DEF
+
+relationship d2fcd8e3-e52d-1954-67ae-127cee4022a4
+	fromColumn: VEHICULO.LHD_RHD
+	toColumn: RHD/LHD.VAL
+
+relationship d474ac9f-66d0-c0df-6b4a-0e193362e0cc
+	fromColumn: VEHICULO.ID_ATR_PRS
+	toColumn: PRESERIE.ID_ATR_PRS
+
+relationship 9fbf00cc-26e6-d5c9-3a5d-bae6d706bb26
+	fromColumn: VEHICULO.TRIM_LEVEL
+	toColumn: 'NIVEL DE ACABADO'.VAL
+
+relationship e9373b8e-05c4-13a5-f282-d0d777deedb5
+	fromColumn: VEHICULO.VENTANA
+	toColumn: 'VENTANA DE CAMBIOS'.VENTANA
+
+relationship 2eb39bf9-e91a-4b5a-ce10-35fea5299213
+	toCardinality: many
+	fromColumn: HISTORICO_PI.VIS
+	toColumn: VEHICULO.VIS
+
+relationship 03437603-5cfd-1eba-14d3-a9eb9af08812
+	toCardinality: many
+	fromColumn: HISTORICO_PI.naturaleza_detectado
+	toColumn: 'NAT DETEC'.LIB_NAT_ES
+
+relationship 550fc508-58e4-876f-ac57-dbdc6dcfad4e
+	toCardinality: many
+	fromColumn: HISTORICO_PI.localizacion_real
+	toColumn: 'LOC ANA'.LIB_LOC_ES
+
+relationship ea00bb95-7b67-baad-6664-23b8ac6e3442
+	toCardinality: many
+	fromColumn: HISTORICO_PI.naturaleza_real
+	toColumn: 'NAT ANA'.LIB_NAT_ES
+
+relationship 03725048-0615-1bbe-8579-019b97e03189
+	toCardinality: many
+	fromColumn: HISTORICO_PI.localizacion_detectado
+	toColumn: 'LOC DETEC'.LIB_LOC_ES
+
+relationship ca7da5c6-0c1c-7988-bf3f-40f81b0a66ab
+	toCardinality: many
+	fromColumn: HISTORICO_PI.n_post_it
+	toColumn: 'POSTIT_5Fs'.'Nº Postit'
+
+relationship 2956cafc-c030-913a-58a4-f3649a731e98
+	fromColumn: pasos_puertas.FECHA_TURNO
+	toColumn: Calendario_Maestro.Date
+
+relationship c021cdbc-e020-13b9-2e52-0d7efd9b81b6
+	fromColumn: AUDITADOS.FECHA_TURNO
+	toColumn: Calendario_Maestro.Date
+
+relationship a359be97-ec6b-7984-9b77-d5d324c82b39
+	fromColumn: ALERTAS_PI_V2.ID_POST_IT
+	toColumn: HISTORICO_PI.ID_POST_IT
+
+relationship 3090aa18-7094-2ddb-bafc-3bca6d5af965
+	fromColumn: pasos_puertas.ID_CAL_TRN_QUA
+	toColumn: TURNOS.ID_CAL_TRN
+
+relationship 93d698dd-9b4c-32e6-d101-351f8c3e81f0
+	fromColumn: 'HISTORICO DEFECTOS'.ID_CAL_TRN_DET
+	toColumn: TURNOS.ID_CAL_TRN
+
+relationship 174e91fb-16ad-f0c3-c3e2-5b2eb396ef22
+	fromColumn: AUDITADOS.ID_CAL_TRN_QUA
+	toColumn: TURNOS.ID_CAL_TRN
+
+relationship 1f99ebd4-fa80-9260-b328-1b60c1459892
+	fromColumn: AUDITADOS.ID_NOF
+	toColumn: VEHICULO.ID_NOF
+
+relationship 62a7ac7b-3a6d-0c74-44f1-03c8a84c2794
+	fromColumn: pasos_puertas.ID_NOF
+	toColumn: VEHICULO.ID_NOF
+
+relationship 67196623-8af4-ae40-bc84-93e9b9eb9de6
+	fromColumn: HISTORICO_PI.LOC_NAT_ANA
+	toColumn: DIM_LOC_NAT_ANA.CLAVE
+
+relationship 9d3a9710-b1e7-c322-6e49-9ed6934ed0e6
+	fromColumn: 'HISTORICO DEFECTOS'.LOC_NAT_ANA
+	toColumn: DIM_LOC_NAT_ANA.CLAVE
+
+relationship 50edde36-a308-5c0d-1d00-7db1b9e04244
+	fromColumn: HISTORICO_PI.LOC_NAT_DET
+	toColumn: DIM_LOC_NAT_DET.CLAVE
+
+relationship e3acd58e-87e9-ba10-2938-e30665c691a4
+	fromColumn: 'HISTORICO DEFECTOS'.LOC_NAT_DET
+	toColumn: DIM_LOC_NAT_DET.CLAVE
+
+relationship 0ede2e77-26a2-be41-4eaf-67806ed595e8
+	fromColumn: NORES_GARANT_PI.fecha
+	toColumn: Calendario_Maestro.Date
+
+relationship 50891ca1-dbb6-27f8-3433-7ab0bb608320
+	toCardinality: many
+	fromColumn: NORES_GARANT_PI.LOC_ANA_PI
+	toColumn: 'LOC ANA'.LIB_LOC_ES
+
+relationship 4478d25d-657e-3602-00d8-b5b20dda6399
+	toCardinality: many
+	fromColumn: NORES_GARANT_PI.NAT_ANA_PI
+	toColumn: 'NAT ANA'.LIB_NAT_ES
+
+relationship 4ed65ee2-478e-aec7-7c1a-effb10b96963
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: MAPEO_CATEGORIA_DET.CLAVE
+	toColumn: DIM_LOC_NAT_DET.CLAVE
+
+relationship efaff63e-34d9-1097-8299-dae57747c32c
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: MAPEO_CATEGORIA_ANA.CLAVE
+	toColumn: DIM_LOC_NAT_ANA.CLAVE
+
+relationship 860564e9-1a45-fe04-0c04-665f131f23b6
+	toCardinality: many
+	fromColumn: 'HISTORICO DEFECTOS'.KPI_AUX_PARETO
+	toColumn: TIPO_RFT.KPI_AUX
+
+relationship 388a2453-72b6-9367-1e0b-7cb0f5658345
+	fromColumn: HISTORICO_PI.FECHA_TURNO_PI
+	toColumn: Calendario_Maestro.Date
+
+relationship 2681481c-be9c-b6f7-a85a-fec06ad366c1
+	fromColumn: 'HISTORICO DEFECTOS'.FECHA_IMPUTACION
+	toColumn: Calendario_Maestro.Date
+
+relationship 0fc56bbb-660e-42b5-80bb-111247056e25
+	fromColumn: 'DEFECTOS EOL'.FECHA_EOL
+	toColumn: Calendario_Maestro.Date
+
+relationship 9b67ba1c-cf29-4c2f-9728-8dcc9edb3ed7
+	fromColumn: 'DEFECTOS EOL'.ID_NOF
+	toColumn: VEHICULO.ID_NOF
+
+relationship d3ce00d9-6767-4d5e-9c82-0c8f66b325d1
+	fromColumn: 'DEFECTOS EOL'.ID_CAL_TRN_EOL
+	toColumn: TURNOS.ID_CAL_TRN
+
+relationship e2d9e383-fa79-4c9e-94fa-ac846e1f2e8b
+	fromColumn: NORES_GARANT_PI.LOC_NAT_ANA_PI
+	toColumn: DIM_LOC_NAT_ANA.CLAVE
+

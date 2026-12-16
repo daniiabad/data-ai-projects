@@ -1,0 +1,83 @@
+table RESPONSBILITY
+	lineageTag: b16e40e9-20cf-4a8f-8721-f569154ebd38
+
+	column SIT
+		dataType: string
+		lineageTag: d0a55624-b417-4b4c-a500-9fda698d225e
+		summarizeBy: none
+		sourceColumn: SIT
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_RSP_NIV
+		dataType: double
+		lineageTag: 8e5852b3-245a-4454-87ba-c4b660e8e6ae
+		summarizeBy: none
+		sourceColumn: ID_RSP_NIV
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ARBO_COD
+		dataType: string
+		lineageTag: bbb79133-bd71-46ae-8aa1-b90171ff9b14
+		summarizeBy: none
+		sourceColumn: ARBO_COD
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_1
+		dataType: string
+		lineageTag: fd8e4805-fd4d-41ab-90ef-d0c86ec0ccd1
+		summarizeBy: none
+		sourceColumn: NIVEL_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_2
+		dataType: string
+		lineageTag: 6438a410-5bf1-467a-b866-69b885dc1f28
+		summarizeBy: none
+		sourceColumn: NIVEL_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_3
+		dataType: string
+		lineageTag: 3b9d7c35-23b1-4853-8974-403d1adb43b0
+		summarizeBy: none
+		sourceColumn: NIVEL_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_4
+		dataType: string
+		lineageTag: c5f14a2d-160c-457f-a661-a430e6dc3975
+		summarizeBy: none
+		sourceColumn: NIVEL_4
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_5
+		dataType: string
+		lineageTag: 9c47a516-88bb-4421-98eb-ae47e64913a4
+		summarizeBy: none
+		sourceColumn: NIVEL_5
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RESPONSBILITY = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "RESPONSBILITY.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"SIT", type text}, {"ID_RSP_NIV", type number}, {"ARBO_COD", type text}, {"NIVEL_1", type text}, {"NIVEL_2", type text}, {"NIVEL_3", type text}, {"NIVEL_4", type text}, {"NIVEL_5", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

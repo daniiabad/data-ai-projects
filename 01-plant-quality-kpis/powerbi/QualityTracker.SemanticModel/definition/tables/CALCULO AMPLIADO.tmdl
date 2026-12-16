@@ -1,0 +1,33 @@
+table 'CALCULO AMPLIADO'
+	lineageTag: fc6dcc35-c148-4885-86e0-4f2b035ad5a8
+
+	column AMPLIADO
+		dataType: string
+		lineageTag: 73dd33d1-9a74-4736-9399-f893ee8c27de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AMPLIADO]
+		sortByColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN
+		dataType: int64
+		formatString: 0
+		lineageTag: 470bb321-4aa7-4f89-ad20-8e50ad62db4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ORDEN]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'CALCULO AMPLIADO' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "AMPLIADO", STRING, "ORDEN", INTEGER,
+				    { { "OFF", 1 }, { "ON", 2 } }
+				)
+
+	annotation PBI_Id = 8c2731f0529e4658a5277307cadd0e36
+

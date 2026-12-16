@@ -1,0 +1,94 @@
+table Calendario_Maestro
+	lineageTag: 85a9c66a-517d-46bb-aeff-b574941301f9
+
+	column Date
+		formatString: Short Date
+		lineageTag: 0a0e5b3e-b1f4-4e5d-9230-8cb32597fd56
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Año
+		formatString: 0
+		lineageTag: 5372add0-bff4-432f-9ac3-536c915f081e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Año]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		lineageTag: d0a250b5-86fa-41cf-a3ce-283b595de26d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		formatString: 0
+		lineageTag: 14d0aa28-5ec1-4b9a-8681-7db6e8b5755b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semana
+		lineageTag: af70f257-92ed-4696-8665-ed9ac1265157
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Semana]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ayer
+		lineageTag: 13f93034-dc4d-42a4-86ac-c0b0447e3c7a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ayer]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStartDate
+		formatString: General Date
+		lineageTag: 78ff1c39-6fba-4044-8b4d-bb821fd56e50
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekStartDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStartDate
+		formatString: General Date
+		lineageTag: 1e0dedcf-9f4e-4ba7-a17b-6b13a7b3c992
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthStartDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendario_Maestro = calculated
+		mode: import
+		source = ```
+				
+				ADDCOLUMNS (
+				    CALENDAR (DATE(2025, 1, 1), TODAY()),
+				    "Año", YEAR([Date]),
+				    "MesNum", MONTH([Date]),
+				    "Semana", RIGHT(FORMAT(YEAR([Date]), "0000"), 2) & "-CW" & FORMAT(WEEKNUM([Date], 2), "00"),
+				    "Mes", RIGHT(FORMAT(YEAR([Date]), "0000"), 2) & "-M" & FORMAT(MONTH([Date]), "00"),
+				    "Ayer", IF(TODAY() - 1 = [Date], "AYER", BLANK()),
+				    
+				    -- Inicio de semana (Considerando el Lunes como día 1)
+				    "WeekStartDate", [Date] - WEEKDAY([Date], 2) + 1,
+				    
+				    -- Inicio de mes (Día 1 del mes actual)
+				    "MonthStartDate", DATE(YEAR([Date]), MONTH([Date]), 1)
+				)
+				```
+
+	annotation PBI_Id = 38e05ad7238b44b7a2a5365ed3126d8c
+

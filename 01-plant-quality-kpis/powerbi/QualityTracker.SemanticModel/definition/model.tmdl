@@ -1,0 +1,82 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'POST IT'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'DIMENSIONES DEFECTOS'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'DIMENSIONES VEHICULOS'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'TABLAS PRINCIPALES'
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["ALERTAS_PI_V2","NORES_GARANT_PI","HISTORICO_PI","NAT DETEC","LOC DETEC","NAT ANA","LOC ANA","DETECTABILITY","SEVERITY","RESPONSBILITY","VEHICULO","FAMILY GROUP","COLOR","CAJA CAMBIOS","RHD/LHD","NIVEL DE ACABADO","VENTANA DE CAMBIOS","NOMENCLATURA VENTANAS","PRESERIE","HISTORICO DEFECTOS","pasos_puertas","AUDITADOS","HTML","POSTIT_5Fs","TURNOS","MAPEO_CATEGORIA_ANA","Refresco","MAPEO_CATEGORIA_DET",]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table KPIS
+ref table Tabla_Medidas
+ref table ALERTAS_PI_V2
+ref table NORES_GARANT_PI
+ref table FiltroTiempoRep>60
+ref table HISTORICO_PI
+ref table 'Límite Tiempo Rep'
+ref table TIPO_DEFECTO_2
+ref table 'NAT DETEC'
+ref table 'LOC DETEC'
+ref table 'NAT ANA'
+ref table 'LOC ANA'
+ref table DETECTABILITY
+ref table SEVERITY
+ref table RESPONSBILITY
+ref table VEHICULO
+ref table 'FAMILY GROUP'
+ref table COLOR
+ref table 'CAJA CAMBIOS'
+ref table RHD/LHD
+ref table 'NIVEL DE ACABADO'
+ref table 'VENTANA DE CAMBIOS'
+ref table PRESERIE
+ref table 'HISTORICO DEFECTOS'
+ref table pasos_puertas
+ref table DSM
+ref table AUDITADOS
+ref table HTML
+ref table 'POSTIT_5Fs'
+ref table Calendario_Maestro
+ref table TURNOS
+ref table DIM_KPI_C-DPU
+ref table Refresco
+ref table MAPEO_CATEGORIA_DET
+ref table DIM_LOC_NAT_ANA
+ref table DIM_LOC_NAT_DET
+ref table MAPEO_CATEGORIA_ANA
+ref table TIPO_RFT
+ref table 'DEFECTOS EOL'
+ref table 'COMP OPCION 1'
+ref table 'COMP OPCION 2'
+ref table 'COMP METRICA'
+ref table 'COMP EJE FAMILIA'
+ref table 'COMP EJE SUBFAMILIA'
+ref table 'COMP DPU'
+ref table 'VISTA DPU'
+ref table 'CALCULO AMPLIADO'
+ref table 'NOMENCLATURA VENTANAS'
+
+

@@ -1,0 +1,73 @@
+table ALERTAS_PI_V2
+	lineageTag: 7f6235ce-e85a-4d97-8579-0ebb095762fd
+
+	measure '# Defectos (filas visibles)' =
+			
+			VAR _Limite = [Límite Tiempo Rep Value]
+			RETURN
+			COUNTROWS (
+			    CALCULATETABLE (
+			        SUMMARIZE (
+			            'HISTORICO DEFECTOS',
+			            'HISTORICO DEFECTOS'[TPS_TOT_RET],
+			            'FAMILY GROUP'[Modelo_coche],
+			            'HISTORICO DEFECTOS'[VIS],
+			            'HISTORICO DEFECTOS'[DAT_DET],
+			            'HISTORICO DEFECTOS'[DAT_SOLDE],
+			            'HISTORICO DEFECTOS'[COMMENT_ANA],
+			            'HISTORICO DEFECTOS'[COMMENT_DET],
+			            'LOC ANA'[LIB_LOC_ES],
+			            'LOC DETEC'[LIB_LOC_ES],
+			            'NAT ANA'[LIB_NAT_ES],
+			            'NAT DETEC'[LIB_NAT_ES]
+			        ),
+			        'HISTORICO DEFECTOS'[TPS_TOT_RET] > _Limite
+			    )
+			)
+		formatString: 0
+		displayFolder: Textos dinamicos
+		lineageTag: e609659a-3c5e-4f06-aa67-788e68346f5f
+
+	column n_post_it
+		dataType: int64
+		formatString: 0
+		lineageTag: cee0a9ba-ca14-4dae-b201-4e6e996c606d
+		summarizeBy: sum
+		sourceColumn: n_post_it
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_alerta
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d4cff9cd-1c31-4d0a-8a44-593d8797ee12
+		summarizeBy: none
+		sourceColumn: fecha_alerta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ID_POST_IT
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fb9fd1b-ddb1-4a39-95c0-1f6c39fbab3b
+		summarizeBy: none
+		sourceColumn: ID_POST_IT
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ALERTAS_PI_V2 = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "ALERTAS_PI_V2.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"n_post_it", Int64.Type}, {"fecha_alerta", type datetime}, {"ID_POST_IT", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

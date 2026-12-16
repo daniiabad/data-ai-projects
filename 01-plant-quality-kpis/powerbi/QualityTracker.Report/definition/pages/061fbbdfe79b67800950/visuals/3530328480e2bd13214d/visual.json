@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "3530328480e2bd13214d",
+  "position": {
+    "x": 60,
+    "y": 1230,
+    "z": 30000,
+    "height": 580,
+    "width": 2880,
+    "tabOrder": 26000
+  },
+  "visualGroup": {
+    "displayName": "Group DETEC",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

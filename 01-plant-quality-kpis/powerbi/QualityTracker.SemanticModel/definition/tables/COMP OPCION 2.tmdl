@@ -1,0 +1,93 @@
+table 'COMP OPCION 2'
+	lineageTag: 709817b7-c859-41a5-946f-20363be33281
+
+	column MODELO
+		dataType: string
+		lineageTag: cbf8a32c-de37-4b74-815e-6279e364cfc2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MODELO]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MOTORIZACION
+		dataType: string
+		lineageTag: cc0bec6d-b62a-4f10-8d23-d8ef668cced5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MOTORIZACION]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRESERIES
+		dataType: string
+		lineageTag: efad581d-e482-44f0-973b-fa6d2dc6357b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PRESERIES]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CAJA
+		dataType: string
+		lineageTag: 34b7d367-0af0-4eb5-81d0-3ee7e2b9a0ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CAJA]
+
+		annotation SummarizationSetBy = Automatic
+
+	column COLOR
+		dataType: string
+		lineageTag: ef288b65-d47c-4768-9759-56319665d38d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [COLOR]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACABADO
+		dataType: string
+		lineageTag: 3c018532-c5f5-47f8-95ef-29cc32e5fbf9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ACABADO]
+
+		annotation SummarizationSetBy = Automatic
+
+	column VOLANTE
+		dataType: string
+		lineageTag: 1815502f-cff9-4f1f-9339-d1d4f053e316
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [VOLANTE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column VENTANA
+		dataType: string
+		lineageTag: 22942279-29be-4cb6-bae8-46bff2d3efc3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [VENTANA]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'COMP OPCION 2' = calculated
+		mode: import
+		source =
+				-- Comparativa de opciones: segmentadores de la OPCIÓN 2. Tabla desconectada:
+				-- solo la leen las medidas 'Comp ... 2', que pasan cada selección a su dimensión.
+				DISTINCT (
+				    SELECTCOLUMNS ( VEHICULO,
+				        "MODELO", RELATED ( 'FAMILY GROUP'[Modelo_coche] ),
+				        "MOTORIZACION", RELATED ( 'FAMILY GROUP'[Motorización] ),
+				        "PRESERIES", RELATED ( PRESERIE[PRS] ),
+				        "CAJA", RELATED ( 'CAJA CAMBIOS'[LIB_IND] ),
+				        "COLOR", RELATED ( COLOR[LIB_IND] ),
+				        "ACABADO", RELATED ( 'NIVEL DE ACABADO'[LIB_IND] ),
+				        "VOLANTE", RELATED ( 'RHD/LHD'[LIB_IND] ),
+				        "VENTANA", RELATED ( 'VENTANA DE CAMBIOS'[VENTANA] )
+				    )
+				)
+

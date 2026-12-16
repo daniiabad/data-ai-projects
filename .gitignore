@@ -3,3 +3,8 @@
 __pycache__/
 .DS_Store
 PROMPTS_POR_PROYECTO.md
+
+# Power BI: generated data and local caches
+01-plant-quality-kpis/powerbi/data/
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

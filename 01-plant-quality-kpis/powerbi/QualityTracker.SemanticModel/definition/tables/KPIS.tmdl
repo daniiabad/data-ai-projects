@@ -1,0 +1,1385 @@
+table KPIS
+	lineageTag: f08d5a7a-1259-4e73-b77b-278ed181520c
+
+	measure KPI_DPU =
+			
+			DIVIDE([DPUM], [DPUM_paso_EOL], 0)
+			+ DIVIDE([DPUT], [DPUT_paso_FIN], 0)
+		formatString: 0.00
+		displayFolder: DPU
+		lineageTag: 04770100-9972-454d-8e3f-73818b74e9a8
+
+	measure DPUM = ```
+			
+			CALCULATE (
+			    COUNTROWS ( 'HISTORICO DEFECTOS' ),
+			    'HISTORICO DEFECTOS'[KPI] = "DPU",
+			    'HISTORICO DEFECTOS'[KPI_CODE] = "DPUM"
+			)
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Medidas base
+		lineageTag: a9a19afd-31fc-496a-8c1c-4c82dc4d3bec
+
+	/// DPUT: defectos de la circunstancia 3 en la salida FIN. Con CALCULO AMPLIADO = ON suma tambien los de la circunstancia 4 abiertos despues del paso por EOL (KPI = "DPU AMP"); los abiertos antes ya cuentan en el DPUM.
+	measure DPUT = ```
+			
+			VAR _a = [DPU ampliado]
+			RETURN
+			CALCULATE (
+			    COUNTROWS ( 'HISTORICO DEFECTOS' ),
+			    'HISTORICO DEFECTOS'[KPI_CODE] = "DPUT",
+			    'HISTORICO DEFECTOS'[KPI] = "DPU" || ( _a = 1 && 'HISTORICO DEFECTOS'[KPI] = "DPU AMP" )
+			)
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Medidas base
+		lineageTag: 27dc63a5-1389-484d-9f62-e0af3212083f
+
+	measure DPUM_paso_EOL =
+			
+			CALCULATE(
+			    COUNTROWS('pasos_puertas'),
+			    'pasos_puertas'[ID_PGN] = 1537
+			)
+		formatString: 0
+		displayFolder: RFT\Puertas de control
+		lineageTag: 7e99d787-53ad-4498-8256-cb7517f7eff9
+
+	measure DPUT_paso_FIN = ```
+			
+			CALCULATE(
+			    COUNTROWS('pasos_puertas'),
+			    'pasos_puertas'[ID_PGN] = 1551)
+			    
+			```
+		formatString: 0
+		displayFolder: RFT\Puertas de control
+		lineageTag: b6fba933-7962-4748-bfec-c5d292f09419
+
+	measure RFT_Coches_con_defecto =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('HISTORICO DEFECTOS'[VIS]),
+			    'HISTORICO DEFECTOS'[KPI] = "RFT"
+			)
+		formatString: 0
+		displayFolder: RFT\Medidas base
+		lineageTag: 1bc82731-0e00-474c-b1de-c9432f0325a0
+
+	measure KPI_RFT =
+			
+			DIVIDE(
+			    [DPUM_paso_EOL] - [RFT_Coches_con_defecto],
+			    [DPUM_paso_EOL]
+			) * 100
+		displayFolder: RFT\Indicadores
+		lineageTag: 2bd2b3cb-7aa5-4acf-a8c2-3d827e45ea3f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// AUD oficial (ponderado por la salida FIN, solo familias auditadas). Antes era la fórmula previa al 14/10 ([C-DPUA] + [C-DPUE] + [C-DPUF])
+	measure KPI_AUD = [_KPI_AUD_ponderado]
+		formatString: 0.000
+		displayFolder: AUD
+		lineageTag: 6d362a36-a7e5-428d-bada-79b812822f99
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RFT_EOL =
+			
+			VAR _NOK =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] ),
+			        'HISTORICO DEFECTOS'[KPI_AUX] = "RFT EOL",
+			        REMOVEFILTERS ( 'TIPO_RFT' )  -- el botón filtra por puerta (KPI_AUX_PARETO); el indicador sigue por coche
+			    )
+			VAR _Pasos =
+			    CALCULATE (
+			        COUNTROWS ( 'pasos_puertas' ),
+			        'pasos_puertas'[ID_PGN] = 1537
+			    )
+			RETURN
+			    100*(DIVIDE ( _Pasos - _NOK, _Pasos ))
+		displayFolder: RFT\Indicadores
+		lineageTag: a1582b5c-e44e-4b04-bff4-3425b499010e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RFT_FIN =
+			
+			VAR _NOK =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] ),
+			        'HISTORICO DEFECTOS'[KPI_AUX] = "RFT FIN",
+			        REMOVEFILTERS ( 'TIPO_RFT' )
+			    )
+			VAR _Pasos =
+			    CALCULATE (
+			        COUNTROWS ( 'pasos_puertas' ),
+			        'pasos_puertas'[ID_PGN] = 1551
+			    )
+			RETURN
+			    100*(DIVIDE ( _Pasos - _NOK, _Pasos ))
+		displayFolder: RFT\Indicadores
+		lineageTag: 421f78c1-bbb6-4666-8b80-81bad57c2bc5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tarjeta RFT' =
+			
+			VAR _sel = SELECTEDVALUE('TIPO_RFT'[Opción], "RFT TOTAL")
+			RETURN
+			SWITCH(
+			    _sel,
+			    "RFT EOL", [RFT_EOL],
+			    "RFT FIN", [RFT_FIN],
+			    [KPI_RFT]        -- RFT TOTAL (default)
+			)
+		displayFolder: RFT\Selector
+		lineageTag: 57ddbaf7-603e-4b42-b01a-4270e26cb85d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Defectos DPU' = ```
+			
+			VAR _a = [DPU ampliado]
+			VAR _tot =
+			    CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI] = "DPU" || ( _a = 1 && 'HISTORICO DEFECTOS'[KPI] = "DPU AMP" ) )
+			VAR _en1537 =
+			    CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI] = "DPU",
+			        'HISTORICO DEFECTOS'[KPI_CODE] = "DPUM" )
+			VAR _en1551 =
+			    CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			        'HISTORICO DEFECTOS'[KPI] = "DPU" || ( _a = 1 && 'HISTORICO DEFECTOS'[KPI] = "DPU AMP" ),
+			        'HISTORICO DEFECTOS'[KPI_CODE] = "DPUT" )
+			VAR _ambas = _en1537 + _en1551 - _tot
+			VAR _solo1537 = _tot - _en1551
+			VAR _solo1551 = _tot - _en1537
+			RETURN
+			    IF (
+			        _tot = 0,
+			        "Sin defectos",
+			        FORMAT ( _tot, "#,##0", "es-ES" ) & " ("
+			            & FORMAT ( _solo1537, "#,##0", "es-ES" ) & " solo EOL · "
+			            & FORMAT ( _solo1551, "#,##0", "es-ES" ) & " solo FIN · "
+			            & FORMAT ( _ambas, "#,##0", "es-ES" ) & " en ambas)"
+			    )
+			 
+			```
+		displayFolder: DPU
+		lineageTag: a07b600e-6fd2-41a3-abf9-5fe3cf834adc
+
+	measure 'Defectos RFT' =
+			
+			VAR _sel = SELECTEDVALUE ( 'TIPO_RFT'[Opción], "RFT TOTAL" )
+			VAR _filtroKpiAux =
+			    SWITCH (
+			        _sel,
+			        "RFT EOL", "RFT EOL",
+			        "RFT FIN", "RFT FIN",
+			        BLANK ()
+			    )
+			VAR _base =
+			    IF (
+			        ISBLANK ( _filtroKpiAux ),
+			        CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			            'HISTORICO DEFECTOS'[KPI] = "RFT" ),
+			        CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] ),
+			            'HISTORICO DEFECTOS'[KPI_AUX] = _filtroKpiAux, REMOVEFILTERS ( 'TIPO_RFT' ) )
+			    )
+			VAR _coches =
+			    IF (
+			        ISBLANK ( _filtroKpiAux ),
+			        CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] ),
+			            'HISTORICO DEFECTOS'[KPI] = "RFT" ),
+			        CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] ),
+			            'HISTORICO DEFECTOS'[KPI_AUX] = _filtroKpiAux, REMOVEFILTERS ( 'TIPO_RFT' ) )
+			    )
+			VAR _pasos = IF ( _sel = "RFT FIN", [DPUT_paso_FIN], [DPUM_paso_EOL] )
+			RETURN
+			    IF (
+			        _pasos = 0,
+			        "Sin pasos registrados",
+			        FORMAT ( _base, "#,##0", "es-ES" ) & " en "
+			            & FORMAT ( _coches, "#,##0", "es-ES" ) & " coches de "
+			            & FORMAT ( _pasos, "#,##0", "es-ES" ) & " pasos"
+			    )
+		displayFolder: RFT\Selector
+		lineageTag: 6d9a0d0a-8d93-46e3-9597-bde4d86c6064
+
+	measure 'Coches con defecto fecha EOL' =
+			-- Severidad y detectabilidad solo existen en AUD: con DPU o RFT no deben filtrar.
+			-- Sin esto se arrastraban las elegidas en la pagina AUD al cambiar de indicador.
+			VAR _sca = [KPI elegido] = "AUD"
+			RETURN
+			    IF ( _sca, [Coches con defecto fecha EOL base],
+			        CALCULATE ( [Coches con defecto fecha EOL base], REMOVEFILTERS ( SEVERITY ), REMOVEFILTERS ( DETECTABILITY ) ) )
+		formatString: #,0
+		displayFolder: Coches fecha EOL
+		lineageTag: 22f664c2-64ea-443f-b071-c8ca3fb8f5cf
+
+	measure 'Coches EOL fecha EOL' = CALCULATE ( DISTINCTCOUNT ( 'pasos_puertas'[VIS] ), 'pasos_puertas'[ID_PGN] = 1537 )
+		formatString: #,0
+		displayFolder: Coches fecha EOL
+		lineageTag: ff7a2853-29fa-485b-ac5c-d16d6a817e5b
+
+	measure '% coches con defecto fecha EOL' = DIVIDE ( [Coches con defecto fecha EOL], [Coches EOL fecha EOL] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Coches fecha EOL
+		lineageTag: 038708e5-0dba-41d0-ba97-c745e48f0d1c
+
+	measure 'Tipos defecto fecha EOL' = COUNTROWS ( FILTER ( VALUES ( DIM_LOC_NAT_DET[CLAVE] ), [Coches con defecto fecha EOL] > 0 ) )
+		formatString: #,0
+		displayFolder: Coches fecha EOL
+		lineageTag: c2458d42-e406-4b31-87f0-2b4b6473c8dc
+
+	measure 'Detalle EOL visible' =
+			-- Severidad y detectabilidad solo existen en AUD: con DPU o RFT no deben filtrar.
+			-- Sin esto se arrastraban las elegidas en la pagina AUD al cambiar de indicador.
+			VAR _sca = [KPI elegido] = "AUD"
+			RETURN
+			    IF ( _sca, [Detalle EOL visible base],
+			        CALCULATE ( [Detalle EOL visible base], REMOVEFILTERS ( SEVERITY ), REMOVEFILTERS ( DETECTABILITY ) ) )
+		formatString: 0
+		displayFolder: Coches fecha EOL
+		lineageTag: 673d1e23-421c-4379-b990-44facb47f51a
+
+	measure 'Desfase medio fecha EOL' =
+			-- Severidad y detectabilidad solo existen en AUD: con DPU o RFT no deben filtrar.
+			-- Sin esto se arrastraban las elegidas en la pagina AUD al cambiar de indicador.
+			VAR _sca = [KPI elegido] = "AUD"
+			RETURN
+			    IF ( _sca, [Desfase medio fecha EOL base],
+			        CALCULATE ( [Desfase medio fecha EOL base], REMOVEFILTERS ( SEVERITY ), REMOVEFILTERS ( DETECTABILITY ) ) )
+		formatString: 0.0" d"
+		displayFolder: Coches fecha EOL
+		lineageTag: a87f5a15-3adc-42b9-b281-2f2847d57e68
+
+	measure 'Coches con defecto fecha EOL suma' =
+			-- Severidad y detectabilidad solo existen en AUD: con DPU o RFT no deben filtrar.
+			-- Sin esto se arrastraban las elegidas en la pagina AUD al cambiar de indicador.
+			VAR _sca = [KPI elegido] = "AUD"
+			RETURN
+			    IF ( _sca, [Coches con defecto fecha EOL suma base],
+			        CALCULATE ( [Coches con defecto fecha EOL suma base], REMOVEFILTERS ( SEVERITY ), REMOVEFILTERS ( DETECTABILITY ) ) )
+		formatString: #,0
+		displayFolder: Coches fecha EOL
+		lineageTag: f83b1a1c-c64c-4d29-8686-11dd9b4882c5
+
+	measure 'Comp metrica' = SELECTEDVALUE ( 'COMP METRICA'[METRICA], "DPU" )
+		displayFolder: Comparativa
+		lineageTag: c1b0ab44-224e-4bae-bb09-30e2659b6ad9
+
+	measure 'Comp mejor alto' =
+			-- 1: más alto es mejor (RFT, RFT EOL); 0: más bajo es mejor (DPU, AUD)
+			IF ( [Comp metrica] IN { "RFT", "RFT EOL" }, 1, 0 )
+		formatString: 0
+		displayFolder: Comparativa
+		lineageTag: 09c27ce0-8681-4fcc-bc3e-29642562d195
+
+	measure 'Comp metrica activa' = SWITCH ( [Comp metrica], "DPU", 1, "RFT EOL", 2, "RFT", 3, "AUD", 4 )
+		formatString: 0
+		displayFolder: Comparativa
+		lineageTag: e0146eaf-bc40-42d4-9fe5-96e024496390
+
+	measure 'Comp eje activo' =
+			-- 0 = DETECCIÓN, 1 = ANÁLISIS (lo fijan los botones con marcadores)
+			SELECTEDVALUE ( 'COMP EJE FAMILIA'[COMP EJE FAMILIA Order], 0 )
+		formatString: 0
+		displayFolder: Comparativa
+		lineageTag: d022ee51-8b8f-44a7-bdc3-43f0dee1cf91
+
+	measure 'Comp AUD ponderado' =
+			-- Igual que [_KPI_AUD_ponderado], pero el peso de cada modelo se calcula sobre lo filtrado
+			-- ahora (la opción de la comparativa) en vez de con ALLSELECTED ( 'FAMILY GROUP' ): los filtros
+			-- de cada opción se aplican con CALCULATE y ALLSELECTED los ignoraría.
+			VAR _FamiliasEnScope =
+			    CALCULATETABLE (
+			        VALUES ( 'AUDITADOS'[ID_ATR_FAM] ),
+			        FILTER ( 'AUDITADOS', 'AUDITADOS'[N_ASPECTO] = 1 || 'AUDITADOS'[N_ESTANQUEIDAD] = 1 || 'AUDITADOS'[N_FUNCIONAL] = 1 )
+			    )
+			VAR _volTotal =
+			    CALCULATE (
+			        DISTINCTCOUNT ( 'pasos_puertas'[VIS] ),
+			        'pasos_puertas'[ID_PGN] = 1551,
+			        REMOVEFILTERS ( 'FAMILY GROUP' ),
+			        TREATAS ( _FamiliasEnScope, 'FAMILY GROUP'[ID_ATR_FAM] ),
+			        REMOVEFILTERS ( 'TURNOS' )
+			    )
+			VAR _porModelo =
+			    ADDCOLUMNS (
+			        VALUES ( 'FAMILY GROUP'[ID_ATR_FAM] ),
+			        "@vol", CALCULATE ( DISTINCTCOUNT ( 'pasos_puertas'[VIS] ), 'pasos_puertas'[ID_PGN] = 1551, REMOVEFILTERS ( 'TURNOS' ) ),
+			        "@A", DIVIDE ( [_C-DPUA_nb_defect], [_C-DPUA_nb_vin] ),
+			        "@E", DIVIDE ( [_C-DPUE_nb_defect], [_C-DPUE_nb_vin] ),
+			        "@F", DIVIDE ( [_C-DPUF_nb_defect], [_C-DPUF_nb_vin] )
+			    )
+			RETURN
+			    ROUND (
+			        SUMX ( _porModelo, ROUND ( DIVIDE ( [@A] * [@vol], _volTotal ), 3 ) )
+			            + SUMX ( _porModelo, ROUND ( DIVIDE ( [@E] * [@vol], _volTotal ), 3 ) )
+			            + SUMX ( _porModelo, ROUND ( DIVIDE ( [@F] * [@vol], _volTotal ), 3 ) ),
+			        3
+			    )
+		formatString: 0.000
+		displayFolder: Comparativa
+		lineageTag: 64a1348a-866d-4e73-a933-cab0d0dd34c6
+
+	measure 'Comp valor' =
+			SWITCH ( [Comp metrica],
+			    "DPU", [KPI_DPU],
+			    "RFT EOL", [RFT_EOL],
+			    "RFT", [KPI_RFT],
+			    "AUD", [Comp AUD ponderado]
+			)
+		formatString: 0.000
+		displayFolder: Comparativa
+		lineageTag: be8f9885-4396-456d-b07d-759f3c9d878d
+
+	measure 'Comp defectos' =
+			-- nº de defectos del indicador elegido (Pareto y listados)
+			VAR _n =
+			    SWITCH ( [Comp metrica],
+			        "DPU", CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), 'HISTORICO DEFECTOS'[KPI] = "DPU" ),
+			        "RFT EOL", CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), 'HISTORICO DEFECTOS'[KPI_AUX] = "RFT EOL" ),
+			        "RFT", CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), 'HISTORICO DEFECTOS'[KPI] = "RFT" ),
+			        "AUD", [_C-DPUA_nb_defect] + [_C-DPUE_nb_defect] + [_C-DPUF_nb_defect]
+			    )
+			RETURN IF ( _n > 0, _n )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: dfae3363-ff50-40c4-8e94-11956fcf10d4
+
+	measure 'Comp coches' =
+			-- coches de la base del indicador: auditados en AUD, pasados por EOL en el resto
+			IF ( [Comp metrica] = "AUD", [Vehiculos_Auditados], [DPUM_paso_EOL] )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: be913333-33f5-48ae-939c-c0b8dfea3694
+
+	measure 'Comp valor 1' =
+			-- [Comp valor] con los filtros de la OPCIÓN 1: cada segmentador de 'COMP OPCION 1' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 1' ), [Comp valor],
+			    CALCULATE ( [Comp valor],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 1'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 1'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 1'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 1'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 1'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 1'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 1'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 1'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 1'[VENTANA] ) )
+			    )
+			)
+		formatString: 0.000
+		displayFolder: Comparativa
+		lineageTag: 19148a51-3fe4-4bdb-9ee5-ad66b34f9d20
+
+	measure 'Comp defectos 1' =
+			-- [Comp defectos] con los filtros de la OPCIÓN 1: cada segmentador de 'COMP OPCION 1' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 1' ), [Comp defectos],
+			    CALCULATE ( [Comp defectos],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 1'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 1'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 1'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 1'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 1'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 1'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 1'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 1'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 1'[VENTANA] ) )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 36b257ef-4712-49e0-84c4-1d48f9408123
+
+	measure 'Comp coches 1' =
+			-- [Comp coches] con los filtros de la OPCIÓN 1: cada segmentador de 'COMP OPCION 1' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 1' ), [Comp coches],
+			    CALCULATE ( [Comp coches],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 1'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 1'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 1'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 1'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 1'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 1'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 1'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 1'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 1'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 1'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 1'[VENTANA] ) )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 51a4d4ed-1b5b-48dd-9742-11cbc6fc0bbf
+
+	measure 'Comp valor 2' =
+			-- [Comp valor] con los filtros de la OPCIÓN 2: cada segmentador de 'COMP OPCION 2' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 2' ), [Comp valor],
+			    CALCULATE ( [Comp valor],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 2'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 2'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 2'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 2'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 2'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 2'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 2'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 2'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 2'[VENTANA] ) )
+			    )
+			)
+		formatString: 0.000
+		displayFolder: Comparativa
+		lineageTag: 6c9aa4a6-e7c6-46b3-a953-2b95de6a5995
+
+	measure 'Comp defectos 2' =
+			-- [Comp defectos] con los filtros de la OPCIÓN 2: cada segmentador de 'COMP OPCION 2' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 2' ), [Comp defectos],
+			    CALCULATE ( [Comp defectos],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 2'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 2'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 2'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 2'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 2'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 2'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 2'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 2'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 2'[VENTANA] ) )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 02432197-311e-4507-9123-ce1d59943edc
+
+	measure 'Comp coches 2' =
+			-- [Comp coches] con los filtros de la OPCIÓN 2: cada segmentador de 'COMP OPCION 2' con selección
+			-- filtra su dimensión; sin selección no filtra nada
+			IF ( NOT ISCROSSFILTERED ( 'COMP OPCION 2' ), [Comp coches],
+			    CALCULATE ( [Comp coches],
+			        FILTER ( ALL ( 'FAMILY GROUP'[Modelo_coche] ), NOT ISFILTERED ( 'COMP OPCION 2'[MODELO] ) || 'FAMILY GROUP'[Modelo_coche] IN VALUES ( 'COMP OPCION 2'[MODELO] ) ),
+			        FILTER ( ALL ( 'FAMILY GROUP'[Motorización] ), NOT ISFILTERED ( 'COMP OPCION 2'[MOTORIZACION] ) || 'FAMILY GROUP'[Motorización] IN VALUES ( 'COMP OPCION 2'[MOTORIZACION] ) ),
+			        FILTER ( ALL ( PRESERIE[PRS] ), NOT ISFILTERED ( 'COMP OPCION 2'[PRESERIES] ) || PRESERIE[PRS] IN VALUES ( 'COMP OPCION 2'[PRESERIES] ) ),
+			        FILTER ( ALL ( 'CAJA CAMBIOS'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[CAJA] ) || 'CAJA CAMBIOS'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[CAJA] ) ),
+			        FILTER ( ALL ( COLOR[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[COLOR] ) || COLOR[LIB_IND] IN VALUES ( 'COMP OPCION 2'[COLOR] ) ),
+			        FILTER ( ALL ( 'NIVEL DE ACABADO'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[ACABADO] ) || 'NIVEL DE ACABADO'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[ACABADO] ) ),
+			        FILTER ( ALL ( 'RHD/LHD'[LIB_IND] ), NOT ISFILTERED ( 'COMP OPCION 2'[VOLANTE] ) || 'RHD/LHD'[LIB_IND] IN VALUES ( 'COMP OPCION 2'[VOLANTE] ) ),
+			        FILTER ( ALL ( 'VENTANA DE CAMBIOS'[VENTANA] ), NOT ISFILTERED ( 'COMP OPCION 2'[VENTANA] ) || 'VENTANA DE CAMBIOS'[VENTANA] IN VALUES ( 'COMP OPCION 2'[VENTANA] ) )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 0057095d-a192-4de9-9429-f7bf41c839dd
+
+	measure 'Comp diferencia' =
+			-- positiva = gana la OPCIÓN 1 (mejor valor según la métrica), negativa = gana la OPCIÓN 2
+			VAR _v1 = [Comp valor 1]
+			VAR _v2 = [Comp valor 2]
+			VAR _d = IF ( [Comp mejor alto] = 1, _v1 - _v2, _v2 - _v1 )
+			RETURN IF ( [Comp coches 1] > 0 && [Comp coches 2] > 0 && _d <> 0, _d )
+		formatString: 0.000
+		displayFolder: Comparativa
+		lineageTag: 36913129-92cd-4410-9d86-faf51a2355fd
+
+	measure 'Comp color diferencia' = IF ( [Comp diferencia] < 0, "#E8862A", "#243782" )
+		displayFolder: Comparativa
+		lineageTag: 1a600ee5-0e1b-4da8-8cdb-c5e0e9d0c42d
+
+	measure 'Comp formato' = SWITCH ( [Comp metrica], "AUD", "0.000", "DPU", "0.00", "0.0" )
+		displayFolder: Comparativa
+		lineageTag: 173ee0aa-4f54-4ca5-9b24-ce63f6c8ed9e
+
+	measure 'Comp valor 1 texto' = VAR _v = [Comp valor 1] RETURN IF ( ISBLANK ( _v ), "-", FORMAT ( _v, [Comp formato] ) )
+		displayFolder: Comparativa
+		lineageTag: 1f1bec34-1763-4b8d-8f36-a6a8fb209b5f
+
+	measure 'Comp titulo 1' = "OPCIÓN 1 · " & [Comp metrica]
+		displayFolder: Comparativa
+		lineageTag: 10da184c-f800-47e5-be53-827ab27b9f26
+
+	measure 'Comp % defectos 1' =
+			DIVIDE ( [Comp defectos 1],
+			    CALCULATE ( [Comp defectos 1], REMOVEFILTERS ( DIM_LOC_NAT_DET[CLAVE] ), REMOVEFILTERS ( DIM_LOC_NAT_ANA[CLAVE_COMP] ) ) )
+		formatString: 0.0%
+		displayFolder: Comparativa
+		lineageTag: 90edff5d-7120-4323-9828-6d554833da2c
+
+	measure 'Comp listado 1' = IF ( [Comp defectos 1] > 0, 1 )
+		formatString: 0
+		displayFolder: Comparativa
+		lineageTag: bd4c9dd8-05f1-4c78-b73e-038773bbdfc2
+
+	measure 'Comp pareto titulo 1' = "PARETO OPCIÓN 1 · TOP 10 LOC | NAT " & IF ( [Comp eje activo] = 1, "ANALIZADA", "DETECTADA" )
+		displayFolder: Comparativa
+		lineageTag: e4da3ed9-3aaf-4037-a419-c9f41aa7d21b
+
+	measure 'Comp listado titulo 1' = "DEFECTOS OPCIÓN 1 · " & FORMAT ( CALCULATE ( [Comp defectos 1], REMOVEFILTERS ( 'HISTORICO DEFECTOS'[LOC_NAT_DET], 'HISTORICO DEFECTOS'[LOC_NAT_ANA] ) ) + 0, "#,0" )
+		displayFolder: Comparativa
+		lineageTag: 71c95d01-9f12-49de-9510-500a5fb637bd
+
+	measure 'Comp valor 2 texto' = VAR _v = [Comp valor 2] RETURN IF ( ISBLANK ( _v ), "-", FORMAT ( _v, [Comp formato] ) )
+		displayFolder: Comparativa
+		lineageTag: cbbfc0e2-8718-4424-95f1-ee9273b5f762
+
+	measure 'Comp titulo 2' = "OPCIÓN 2 · " & [Comp metrica]
+		displayFolder: Comparativa
+		lineageTag: f1a1e103-245a-4fd9-9318-17c5355fdbe0
+
+	measure 'Comp % defectos 2' =
+			DIVIDE ( [Comp defectos 2],
+			    CALCULATE ( [Comp defectos 2], REMOVEFILTERS ( DIM_LOC_NAT_DET[CLAVE] ), REMOVEFILTERS ( DIM_LOC_NAT_ANA[CLAVE_COMP] ) ) )
+		formatString: 0.0%
+		displayFolder: Comparativa
+		lineageTag: 28d9db89-2713-4dd3-8fee-c37512e26b84
+
+	measure 'Comp listado 2' = IF ( [Comp defectos 2] > 0, 1 )
+		formatString: 0
+		displayFolder: Comparativa
+		lineageTag: fc990181-5073-437e-b873-8148c6056851
+
+	measure 'Comp pareto titulo 2' = "PARETO OPCIÓN 2 · TOP 10 LOC | NAT " & IF ( [Comp eje activo] = 1, "ANALIZADA", "DETECTADA" )
+		displayFolder: Comparativa
+		lineageTag: 6c1ac173-10c5-4325-9ea6-e03fa9dc482a
+
+	measure 'Comp listado titulo 2' = "DEFECTOS OPCIÓN 2 · " & FORMAT ( CALCULATE ( [Comp defectos 2], REMOVEFILTERS ( 'HISTORICO DEFECTOS'[LOC_NAT_DET], 'HISTORICO DEFECTOS'[LOC_NAT_ANA] ) ) + 0, "#,0" )
+		displayFolder: Comparativa
+		lineageTag: ccc9227d-b233-4b35-bc30-7cb6445f99f2
+
+	measure 'Comp diferencia texto' =
+			VAR _d = [Comp diferencia]
+			RETURN IF ( ISBLANK ( _d ), "=", IF ( _d > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), [Comp formato] ) )
+		displayFolder: Comparativa
+		lineageTag: 203ee30a-17e4-4220-95f5-d197e4927293
+
+	measure 'Comp diferencia titulo' = "DIFERENCIA"
+		displayFolder: Comparativa
+		lineageTag: 8747f4fa-0936-4381-a215-7853182ae32c
+
+	measure 'Comp evolucion titulo' = "EVOLUCIÓN · " & [Comp metrica] & " · OPCIÓN 1 frente a OPCIÓN 2"
+		displayFolder: Comparativa
+		lineageTag: e8635d0d-5fc6-431e-9517-668d7e307dac
+
+	measure 'Comp familia titulo' = "IMPACTO POR FAMILIA · " & [Comp metrica] & " · " & IF ( [Comp eje activo] = 1, "ANÁLISIS", "DETECCIÓN" )
+		displayFolder: Comparativa
+		lineageTag: cd973386-a005-4e2e-81ed-2680b306282b
+
+	measure 'Comp subfamilia titulo' = "IMPACTO POR SUBFAMILIA · " & [Comp metrica] & " · " & IF ( [Comp eje activo] = 1, "ANÁLISIS", "DETECCIÓN" )
+		displayFolder: Comparativa
+		lineageTag: 8e165a77-f19a-4e70-8955-a07ecfe8801b
+
+	measure 'Comp coches 1 texto' =
+			[Comp filtros 1] & "  ·  " & FORMAT ( [Comp coches 1] + 0, "#,0" )
+			    & IF ( [Comp metrica] = "AUD", " coches auditados", " coches EOL" )
+		displayFolder: Comparativa
+		lineageTag: c2f09a4c-8c38-4139-aa5e-dc569cacf776
+
+	measure 'Comp sin analizar 1' = CALCULATE ( [Comp defectos 1], DIM_LOC_NAT_ANA[CLAVE_COMP] = "Sin analizar" )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: f979cef3-57b8-4692-bbc4-12f363979ad9
+
+	measure 'Comp pareto subtitulo 1' =
+			IF ( [Comp eje activo] = 1,
+			    FORMAT ( [Comp sin analizar 1] + 0, "#,0" ) & " defectos aún sin analizar, fuera del Pareto",
+			    "nº de defectos por loc | nat detectada" )
+		displayFolder: Comparativa
+		lineageTag: 36ce22e3-917a-42a4-82f1-5cd675375d62
+
+	measure 'Comp coches 2 texto' =
+			[Comp filtros 2] & "  ·  " & FORMAT ( [Comp coches 2] + 0, "#,0" )
+			    & IF ( [Comp metrica] = "AUD", " coches auditados", " coches EOL" )
+		displayFolder: Comparativa
+		lineageTag: d0f80e0e-aeca-4e77-a4c6-91715ab7e9fc
+
+	measure 'Comp sin analizar 2' = CALCULATE ( [Comp defectos 2], DIM_LOC_NAT_ANA[CLAVE_COMP] = "Sin analizar" )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 15c5b50a-d560-48fa-bb59-766d0dad0c40
+
+	measure 'Comp pareto subtitulo 2' =
+			IF ( [Comp eje activo] = 1,
+			    FORMAT ( [Comp sin analizar 2] + 0, "#,0" ) & " defectos aún sin analizar, fuera del Pareto",
+			    "nº de defectos por loc | nat detectada" )
+		displayFolder: Comparativa
+		lineageTag: 0537c34a-6460-4859-a60d-849dbb7c8544
+
+	measure 'Comp diferencia detalle' =
+			VAR _d = [Comp diferencia]
+			VAR _peor = IF ( _d > 0, [Comp valor 2], [Comp valor 1] )
+			RETURN
+			    IF ( ISBLANK ( _d ), "sin diferencia",
+			        IF ( _d > 0, "gana OPCIÓN 1", "gana OPCIÓN 2" ) & " · " & FORMAT ( DIVIDE ( ABS ( _d ), ABS ( _peor ) ), "0%" ) & " mejor" )
+		displayFolder: Comparativa
+		lineageTag: 88d788e2-cfad-428a-ab42-f6c0bf95b5c6
+
+	measure 'Comp filtros 1' =
+			-- lo elegido en los segmentadores de la OPCIÓN 1
+			VAR _f =
+			    ""
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[MODELO] ), " · Modelo " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[MODELO] ), 'COMP OPCION 1'[MODELO], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[MOTORIZACION] ), " · Motorización " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[MOTORIZACION] ), 'COMP OPCION 1'[MOTORIZACION], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[PRESERIES] ), " · Preseries " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[PRESERIES] ), 'COMP OPCION 1'[PRESERIES], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[CAJA] ), " · Caja " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[CAJA] ), 'COMP OPCION 1'[CAJA], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[COLOR] ), " · Color " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[COLOR] ), 'COMP OPCION 1'[COLOR], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[ACABADO] ), " · Acabado " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[ACABADO] ), 'COMP OPCION 1'[ACABADO], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[VOLANTE] ), " · Volante " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[VOLANTE] ), 'COMP OPCION 1'[VOLANTE], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 1'[VENTANA] ), " · Ventana " & CONCATENATEX ( VALUES ( 'COMP OPCION 1'[VENTANA] ), 'COMP OPCION 1'[VENTANA], ", " ) )
+			RETURN IF ( _f = "", "Toda la planta", MID ( _f, 4, 500 ) )
+		displayFolder: Comparativa
+		lineageTag: 4f654a26-cac0-41fb-a17a-a72b35c3f055
+
+	measure 'Comp defectos pareto 1' =
+			-- [Comp defectos 1] sin los defectos aún sin analizar (no entran en el Pareto), solo con el eje de ANÁLISIS (1)
+			VAR _ana = [Comp eje activo] = 1
+			RETURN
+			CALCULATE ( [Comp defectos 1],
+			    KEEPFILTERS ( FILTER ( ALL ( DIM_LOC_NAT_ANA[CLAVE_COMP] ), NOT _ana || DIM_LOC_NAT_ANA[CLAVE_COMP] <> "Sin analizar" ) ),
+			    KEEPFILTERS ( NOT DIM_LOC_NAT_DET[CLAVE] IN { "# | #", "Sin datos" } ) )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: de8fefaf-6da6-4b2a-9684-945d785bb794
+
+	measure 'Comp filtros 2' =
+			-- lo elegido en los segmentadores de la OPCIÓN 2
+			VAR _f =
+			    ""
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[MODELO] ), " · Modelo " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[MODELO] ), 'COMP OPCION 2'[MODELO], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[MOTORIZACION] ), " · Motorización " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[MOTORIZACION] ), 'COMP OPCION 2'[MOTORIZACION], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[PRESERIES] ), " · Preseries " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[PRESERIES] ), 'COMP OPCION 2'[PRESERIES], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[CAJA] ), " · Caja " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[CAJA] ), 'COMP OPCION 2'[CAJA], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[COLOR] ), " · Color " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[COLOR] ), 'COMP OPCION 2'[COLOR], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[ACABADO] ), " · Acabado " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[ACABADO] ), 'COMP OPCION 2'[ACABADO], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[VOLANTE] ), " · Volante " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[VOLANTE] ), 'COMP OPCION 2'[VOLANTE], ", " ) )
+			    & IF ( ISFILTERED ( 'COMP OPCION 2'[VENTANA] ), " · Ventana " & CONCATENATEX ( VALUES ( 'COMP OPCION 2'[VENTANA] ), 'COMP OPCION 2'[VENTANA], ", " ) )
+			RETURN IF ( _f = "", "Toda la planta", MID ( _f, 4, 500 ) )
+		displayFolder: Comparativa
+		lineageTag: 786906cd-2f94-4d1d-8661-f0fb09528ef0
+
+	measure 'Comp defectos pareto 2' =
+			-- [Comp defectos 2] sin los defectos aún sin analizar (no entran en el Pareto), solo con el eje de ANÁLISIS (1)
+			VAR _ana = [Comp eje activo] = 1
+			RETURN
+			CALCULATE ( [Comp defectos 2],
+			    KEEPFILTERS ( FILTER ( ALL ( DIM_LOC_NAT_ANA[CLAVE_COMP] ), NOT _ana || DIM_LOC_NAT_ANA[CLAVE_COMP] <> "Sin analizar" ) ),
+			    KEEPFILTERS ( NOT DIM_LOC_NAT_DET[CLAVE] IN { "# | #", "Sin datos" } ) )
+		formatString: #,0
+		displayFolder: Comparativa
+		lineageTag: 4890e61c-f061-444a-b9f8-813a15254ec8
+
+	measure 'Comp filtros comunes' =
+			-- periodo, granularidad y filtros comunes a las dos opciones
+			VAR _ini = MIN ( Calendario_Maestro[Date] )
+			VAR _fin = MAX ( Calendario_Maestro[Date] )
+			RETURN
+			    "Periodo " & FORMAT ( _ini, "dd/mm/yyyy" ) & " – " & FORMAT ( _fin, "dd/mm/yyyy" )
+			        & "  ·  " & SWITCH ( SELECTEDVALUE ( DSM[DSM Order], 0 ), 1, "SEMANAL", 2, "MENSUAL", "DIARIO" )   -- DSM es parámetro de campo: se lee por su orden
+			        & "  ·  Eq. responsabilidad: " & IF ( ISCROSSFILTERED ( RESPONSBILITY ), CONCATENATEX ( VALUES ( RESPONSBILITY[NIVEL_1] ), RESPONSBILITY[NIVEL_1], ", " ), "todos" )
+			        & "  ·  Turno: " & IF ( ISFILTERED ( TURNOS[COD_EQI] ), CONCATENATEX ( VALUES ( TURNOS[COD_EQI] ), TURNOS[COD_EQI], ", " ), "todos" )
+		displayFolder: Comparativa
+		lineageTag: 2848c60d-3075-4cf5-9a23-68b83fc18e64
+
+	measure DPUR = ```
+			
+			CALCULATE (
+			    COUNTROWS ( 'HISTORICO DEFECTOS' ),
+			    'HISTORICO DEFECTOS'[KPI] = "DPU",
+			    'HISTORICO DEFECTOS'[KPI_CODE] = "DPUR"
+			)
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 9c06084d-2b28-4227-aa46-924d063ec02f
+
+	measure DPUR_paso = ```
+			
+			-- Provisional: DPUR no tiene datos ni puerta de control. Poner aqui el conteo de pasos cuando exista.
+			BLANK ()
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 61e32714-cfef-4bdd-ac14-7b90f025c8d3
+
+	measure 'DPU sel' = ```
+			
+			SELECTEDVALUE ( 'COMP DPU'[COMPONENTE], "TOTAL" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: ade5935f-c47e-4293-9dfa-a841bd9c8752
+
+	measure 'DPU ratio DPUM' = ```
+			
+			DIVIDE ( [DPUM], [DPUM_paso_EOL] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: b8001fa8-0c5f-466a-99e4-d7ac93ead78a
+
+	measure 'DPU ratio DPUT' = ```
+			
+			DIVIDE ( [DPUT], [DPUT_paso_FIN] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: a93af7e6-e28e-4c2b-99f8-40bb44f5c8ed
+
+	measure 'DPU ratio DPUR' = ```
+			
+			DIVIDE ( [DPUR], [DPUR_paso] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 8ff74c85-9412-4379-a737-7c908ab80519
+
+	measure 'DPU comp DPUM' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUM" ), [DPU ratio DPUM] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 318ef071-bc5f-4ebb-a2ed-49e6dc887f1e
+
+	measure 'DPU n DPUM' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUM" ), [DPUM] )
+			
+			```
+		formatString: #,##0
+		displayFolder: DPU\Desglose
+		lineageTag: 4b6efec9-7634-47a1-8b1e-18986752cfbb
+
+	measure 'DPU comp DPUT' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUT" ), [DPU ratio DPUT] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: e8d22a46-e090-40d2-8d74-55f065928bb0
+
+	measure 'DPU n DPUT' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUT" ), [DPUT] )
+			
+			```
+		formatString: #,##0
+		displayFolder: DPU\Desglose
+		lineageTag: 0d66ba1d-7972-4a44-b1e2-8fb1b47bbde5
+
+	measure 'DPU comp DPUR' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUR" ), [DPU ratio DPUR] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 5865d9e1-e4ff-4493-b789-01db90c6832d
+
+	measure 'DPU n DPUR' = ```
+			
+			IF ( OR ( [DPU sel] = "TOTAL", [DPU sel] = "DPUR" ), [DPUR] )
+			
+			```
+		formatString: #,##0
+		displayFolder: DPU\Desglose
+		lineageTag: af6decb8-e39b-4e5a-aa1a-a6f55d09d5ae
+
+	measure 'DPU seleccion' = ```
+			
+			SWITCH ( [DPU sel], "DPUM", [DPU ratio DPUM], "DPUT", [DPU ratio DPUT], "DPUR", [DPU ratio DPUR], [KPI_DPU] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 52f0af4f-fddf-49e7-8ec7-0a38b8de058e
+
+	measure 'DPU titulo' = ```
+			
+			IF ( [DPU sel] = "TOTAL", "DPU TOTAL", "DPU · " & [DPU sel] )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 197a8aaf-a5ba-4ec7-8f3f-951f6c6d29a4
+
+	measure 'DPU valor DPUR' = ```
+			
+			IF ( ISBLANK ( [DPU ratio DPUR] ), "—", FORMAT ( [DPU ratio DPUR], "0.00" ) )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: a70a3c26-02e4-4ab6-804f-c3d5e27085da
+
+	measure 'DPU txt DPUM' = ```
+			
+			FORMAT ( [DPUM], "#,##0", "es-ES" ) & " defectos / " & FORMAT ( [DPUM_paso_EOL], "#,##0", "es-ES" ) & " pasos EOL"
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 245d81e2-16e7-4623-aca8-b736a6f92918
+
+	measure 'DPU txt DPUT' = ```
+			
+			FORMAT ( [DPUT], "#,##0", "es-ES" ) & " defectos / " & FORMAT ( [DPUT_paso_FIN], "#,##0", "es-ES" ) & " pasos FIN"
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: e5d4b4fe-fba8-4d6d-9d05-8640d70eafff
+
+	measure 'DPU txt DPUR' = ```
+			
+			IF ( ISBLANK ( [DPUR_paso] ), "Sin datos de DPUR", FORMAT ( [DPUR], "#,##0", "es-ES" ) & " defectos" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 47676a34-f74a-4588-9587-b5e7ce679682
+
+	measure 'DPU DPUM 6 meses' = ```
+			
+			VAR _InicioMesActual = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _Limite = EDATE ( _InicioMesActual, -5 )
+			RETURN
+			CALCULATE ( [DPU comp DPUM], KEEPFILTERS ( 'Calendario_Maestro'[MonthStartDate] >= _Limite && 'Calendario_Maestro'[MonthStartDate] <= _InicioMesActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: adaf3d42-9c4b-4c81-a52f-45fc831418d7
+
+	measure 'DPU DPUM 6 semanas' = ```
+			
+			VAR _InicioSemanaActual = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _Limite = _InicioSemanaActual - 35
+			RETURN
+			CALCULATE ( [DPU comp DPUM], KEEPFILTERS ( 'Calendario_Maestro'[WeekStartDate] >= _Limite && 'Calendario_Maestro'[WeekStartDate] <= _InicioSemanaActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: a8629432-6dba-4787-95b4-413b7fa80e55
+
+	measure 'DPU DPUM 6 dias' = ```
+			
+			CALCULATE ( [DPU comp DPUM], KEEPFILTERS ( 'Calendario_Maestro'[Date] >= TODAY () - 6 && 'Calendario_Maestro'[Date] <= TODAY () ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: e8f4d149-8648-49cb-853a-a8ca03f546e8
+
+	measure 'DPU DPUT 6 meses' = ```
+			
+			VAR _InicioMesActual = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _Limite = EDATE ( _InicioMesActual, -5 )
+			RETURN
+			CALCULATE ( [DPU comp DPUT], KEEPFILTERS ( 'Calendario_Maestro'[MonthStartDate] >= _Limite && 'Calendario_Maestro'[MonthStartDate] <= _InicioMesActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: bd8f06a2-3d67-4c98-8109-c4d4f3cabcb4
+
+	measure 'DPU DPUT 6 semanas' = ```
+			
+			VAR _InicioSemanaActual = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _Limite = _InicioSemanaActual - 35
+			RETURN
+			CALCULATE ( [DPU comp DPUT], KEEPFILTERS ( 'Calendario_Maestro'[WeekStartDate] >= _Limite && 'Calendario_Maestro'[WeekStartDate] <= _InicioSemanaActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 507e3fba-4302-4701-bcf7-109d5d947ae7
+
+	measure 'DPU DPUT 6 dias' = ```
+			
+			CALCULATE ( [DPU comp DPUT], KEEPFILTERS ( 'Calendario_Maestro'[Date] >= TODAY () - 6 && 'Calendario_Maestro'[Date] <= TODAY () ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 3800919c-3037-41e2-b7dc-9c14c069a053
+
+	measure 'DPU DPUR 6 meses' = ```
+			
+			VAR _InicioMesActual = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _Limite = EDATE ( _InicioMesActual, -5 )
+			RETURN
+			CALCULATE ( [DPU comp DPUR], KEEPFILTERS ( 'Calendario_Maestro'[MonthStartDate] >= _Limite && 'Calendario_Maestro'[MonthStartDate] <= _InicioMesActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 969e6b96-c7f3-476e-b695-c9cfd71042f9
+
+	measure 'DPU DPUR 6 semanas' = ```
+			
+			VAR _InicioSemanaActual = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _Limite = _InicioSemanaActual - 35
+			RETURN
+			CALCULATE ( [DPU comp DPUR], KEEPFILTERS ( 'Calendario_Maestro'[WeekStartDate] >= _Limite && 'Calendario_Maestro'[WeekStartDate] <= _InicioSemanaActual ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 2931fd96-2e62-4617-a371-6df6a1ce839c
+
+	measure 'DPU DPUR 6 dias' = ```
+			
+			CALCULATE ( [DPU comp DPUR], KEEPFILTERS ( 'Calendario_Maestro'[Date] >= TODAY () - 6 && 'Calendario_Maestro'[Date] <= TODAY () ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Desglose
+		lineageTag: 50448e3e-4ae5-41b6-8a5f-f607bc1fe985
+
+	measure 'DPU n total' = ```
+			
+			VAR _t = COALESCE ( [DPU n DPUM], 0 ) + COALESCE ( [DPU n DPUT], 0 ) + COALESCE ( [DPU n DPUR], 0 )
+			RETURN IF ( _t = 0, BLANK (), _t )
+			
+			```
+		formatString: #,##0
+		displayFolder: DPU\Desglose
+		lineageTag: d3554a8b-65aa-4122-a8d7-63a647264a3c
+
+	measure 'DPU txt sel' = ```
+			
+			SWITCH ( [DPU sel], "DPUM", [DPU txt DPUM], "DPUT", [DPU txt DPUT], "DPUR", [DPU txt DPUR], FORMAT ( [DPUM] + [DPUT], "#,##0", "es-ES" ) & " defectos (DPUM + DPUT)" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 28b1682a-58d8-4ed4-89de-6088ab21f107
+
+	measure 'DPU txt total' = ```
+			
+			FORMAT ( [DPUM] + [DPUT], "#,##0", "es-ES" ) & " defectos (DPUM + DPUT)"
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Desglose
+		lineageTag: 24c1a9f8-8efe-4885-b727-3c66cf3ecb71
+
+	measure 'DPU vista' = ```
+			
+			SELECTEDVALUE ( 'VISTA DPU'[VISTA], "DPU" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 32db2370-efe1-44b4-bd94-d611d683e6f5
+
+	measure 'DPU valor vista' = ```
+			
+			SWITCH ( [DPU vista], "DPUM", [DPU ratio DPUM], "DPUT", [DPU ratio DPUT], [KPI_DPU] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 0a7106f2-1146-4acd-885a-73b2c1748868
+
+	measure 'DPU barra DPUM' = ```
+			
+			IF ( OR ( [DPU vista] = "DPU", [DPU vista] = "DPUM" ), [DPU ratio DPUM] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: c2dcf7c8-7afe-4ced-8ffd-1d4a5e0dd16b
+
+	measure 'DPU barra DPUT' = ```
+			
+			IF ( OR ( [DPU vista] = "DPU", [DPU vista] = "DPUT" ), [DPU ratio DPUT] )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 363101a2-5ee5-4271-b5a6-6ed3a43739ce
+
+	measure 'DPU vista 6 meses DPUM' = ```
+			
+			VAR _Ini = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _Lim = EDATE ( _Ini, -5 )
+			RETURN
+			CALCULATE ( [DPU barra DPUM], KEEPFILTERS ( 'Calendario_Maestro'[MonthStartDate] >= _Lim && 'Calendario_Maestro'[MonthStartDate] <= _Ini ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 454808c4-caa9-495c-bfdf-98a4be950f81
+
+	measure 'DPU vista 6 meses DPUT' = ```
+			
+			VAR _Ini = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+			VAR _Lim = EDATE ( _Ini, -5 )
+			RETURN
+			CALCULATE ( [DPU barra DPUT], KEEPFILTERS ( 'Calendario_Maestro'[MonthStartDate] >= _Lim && 'Calendario_Maestro'[MonthStartDate] <= _Ini ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 03f6c6c9-c2bb-4b45-ae75-0d0e814b2ce2
+
+	measure 'DPU vista 6 semanas DPUM' = ```
+			
+			VAR _Ini = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _Lim = _Ini - 35
+			RETURN
+			CALCULATE ( [DPU barra DPUM], KEEPFILTERS ( 'Calendario_Maestro'[WeekStartDate] >= _Lim && 'Calendario_Maestro'[WeekStartDate] <= _Ini ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 179d31a2-42b3-496f-9d91-d17bc6989f03
+
+	measure 'DPU vista 6 semanas DPUT' = ```
+			
+			VAR _Ini = TODAY () - WEEKDAY ( TODAY (), 2 ) + 1
+			VAR _Lim = _Ini - 35
+			RETURN
+			CALCULATE ( [DPU barra DPUT], KEEPFILTERS ( 'Calendario_Maestro'[WeekStartDate] >= _Lim && 'Calendario_Maestro'[WeekStartDate] <= _Ini ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: ed3eede0-288f-4aad-8329-76158e7c46d5
+
+	measure 'DPU vista 6 dias DPUM' = ```
+			
+			CALCULATE ( [DPU barra DPUM], KEEPFILTERS ( 'Calendario_Maestro'[Date] >= TODAY () - 6 && 'Calendario_Maestro'[Date] <= TODAY () ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 63c37db1-05e8-462b-9753-434a03f5bb62
+
+	measure 'DPU vista 6 dias DPUT' = ```
+			
+			CALCULATE ( [DPU barra DPUT], KEEPFILTERS ( 'Calendario_Maestro'[Date] >= TODAY () - 6 && 'Calendario_Maestro'[Date] <= TODAY () ) )
+			
+			```
+		formatString: 0.00
+		displayFolder: DPU\Vista
+		lineageTag: 81899496-bbae-4470-b270-f0905083c703
+
+	measure 'DPU en vista' = ```
+			
+			VAR s = [DPU vista]
+			VAR a = [DPU ampliado]
+			RETURN
+			CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI_CODE] IN { "DPUM", "DPUT" } && ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || a = 1 ) && ( s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = s ) ) ) )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: e83f787e-6b31-42f1-b434-e4a3249f9217
+
+	measure 'DPU pareto vista' = ```
+			
+			VAR s = [DPU vista]
+			VAR a = [DPU ampliado]
+			RETURN
+			CALCULATE ( COUNTA ( 'HISTORICO DEFECTOS'[CLE_QUA] ), KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI_CODE] IN { "DPUM", "DPUT" } && ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || a = 1 ) && ( s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = s ) ) ) )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: ef2701d3-7b26-414d-8b56-aac5293f2506
+
+	measure 'DPU nombre vista' = ```
+			
+			SWITCH ( [DPU vista], "DPUM", "DPUM · EOL", "DPUT", "DPUT · FIN", "DPU" ) & IF ( [DPU ampliado] = 1, IF ( [DPU vista] = "DPUT", " · CIRCUNST. 3+4", IF ( [DPU vista] = "DPU", " · DPUT AMPLIADO", "" ) ), "" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 31555356-c28c-4c57-8d69-6688db9e692c
+
+	measure 'DPU tit tarjeta' = ```
+			
+			SWITCH ( [DPU vista], "DPUM", "DPUM · EOL", "DPUT", "DPUT · FIN", "DPU TOTAL" ) & IF ( [DPU ampliado] = 1, IF ( [DPU vista] = "DPUT", " · CIRCUNST. 3+4", IF ( [DPU vista] = "DPU", " · DPUT AMPLIADO", "" ) ), "" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 50fe5286-e5f6-476c-8ef6-c5a34819b7a5
+
+	measure 'DPU sub tarjeta' = ```
+			
+			SWITCH (
+			    [DPU vista],
+			    "DPUM", FORMAT ( [DPUM], "#,##0", "es-ES" ) & " defectos ÷ " & FORMAT ( [DPUM_paso_EOL], "#,##0", "es-ES" ) & " coches EOL",
+			    "DPUT", FORMAT ( [DPUT], "#,##0", "es-ES" ) & " defectos" & IF ( [DPU ampliado] = 1, " (circunstancias 3 y 4)", "" ) & " ÷ " & FORMAT ( [DPUT_paso_FIN], "#,##0", "es-ES" ) & " coches FIN",
+			    "DPUM " & FORMAT ( COALESCE ( [DPU ratio DPUM], 0 ), "0.00", "es-ES" ) & "  +  DPUT " & FORMAT ( COALESCE ( [DPU ratio DPUT], 0 ), "0.00", "es-ES" )
+			)
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 47c90aad-4feb-4ea4-b186-300cc1eb2a9b
+
+	measure 'DPU tit evolucion' = ```
+			
+			"EVOLUCIÓN " & IF ( [DPU vista] = "DPU", "DPU · DPUM + DPUT", [DPU nombre vista] )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 2bae78d4-dc70-4cf6-844b-ed774a171654
+
+	measure 'DPU tit 6 meses' = ```
+			
+			"ÚLTIMOS 6 MESES · " & IF ( [DPU vista] = "DPU", "DPU · DPUM + DPUT", [DPU nombre vista] )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: dfc542f8-3064-4a91-8766-3aeeee83bb38
+
+	measure 'DPU tit 6 semanas' = ```
+			
+			"ÚLTIMAS 6 SEMANAS · " & IF ( [DPU vista] = "DPU", "DPU · DPUM + DPUT", [DPU nombre vista] )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: e2ff499b-1a63-44e9-a47d-3ae240a424e9
+
+	measure 'DPU tit 6 dias' = ```
+			
+			"ÚLTIMOS 6 DÍAS · " & IF ( [DPU vista] = "DPU", "DPU · DPUM + DPUT", [DPU nombre vista] )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: f4ab778d-b2dc-431f-aee6-483232530ae7
+
+	measure 'DPU tit pareto' = ```
+			
+			"PARETO DE DEFECTOS " & [DPU vista]
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 3e967301-d18e-41e1-b949-44cf6f71c490
+
+	measure 'DPU tit listado' = ```
+			
+			VAR s = [DPU vista]
+			VAR a = [DPU ampliado]
+			VAR _n =
+			    CALCULATE (
+			        COUNTROWS (
+			            FILTER (
+			                SUMMARIZE (
+			                    'HISTORICO DEFECTOS',
+			                    'HISTORICO DEFECTOS'[URL_TRK],
+			                    'FAMILY GROUP'[Modelo_coche],
+			                    VEHICULO[VIS],
+			                    RESPONSBILITY[NIVEL_1],
+			                    RESPONSBILITY[NIVEL_2],
+			                    'HISTORICO DEFECTOS'[PUERTA],
+			                    'HISTORICO DEFECTOS'[DAT_DET],
+			                    'HISTORICO DEFECTOS'[DAT_PAS],
+			                    'LOC DETEC'[LIB_LOC_ES],
+			                    'NAT DETEC'[LIB_NAT_ES],
+			                    'HISTORICO DEFECTOS'[COMMENT_DET],
+			                    'LOC ANA'[LIB_LOC_ES],
+			                    'NAT ANA'[LIB_NAT_ES],
+			                    'HISTORICO DEFECTOS'[COMMENT_ANA]
+			                ),
+			                CALCULATE ( [Flag Filtro Tiempo] ) = 1
+			            )
+			        ),
+			        KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI_CODE] IN { "DPUM", "DPUT" } && ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || a = 1 ) && ( s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = s ) ) )
+			    )
+			RETURN
+			    "DESGLOSE DE DEFECTOS " & [DPU vista] & " · " & FORMAT ( _n + 0, "#,0", "es-ES" ) & IF ( _n = 1, " defecto", " defectos" )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 325bd171-101b-4800-81dc-deafe50481e5
+
+	measure 'Coches con defecto fecha EOL base' =
+			
+			-- Coches con defecto del indicador elegido (AUD/RFT/DPU, por el selector de la pagina),
+			-- fechados por su paso por EOL (no por la deteccion del defecto).
+			-- La fecha y el turno filtran el paso EOL; al defecto se le quitan para no exigir
+			-- que se detecte el mismo dia/turno.
+			VAR _cochesEOL =
+			    CALCULATETABLE ( VALUES ( 'pasos_puertas'[VIS] ), 'pasos_puertas'[ID_PGN] = 1537 )
+			VAR _a = [DPU ampliado]
+			VAR _s = [DPU vista]
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] ),
+			        REMOVEFILTERS ( Calendario_Maestro ),
+			        REMOVEFILTERS ( 'TURNOS' ),
+			        KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || _a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || _s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = _s ) ),
+			        TREATAS ( _cochesEOL, 'HISTORICO DEFECTOS'[VIS] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Coches fecha EOL
+		lineageTag: 5ffa9b4b-023c-4b01-bde6-e1b9e6fb41f3
+
+	measure 'Detalle EOL visible base' =
+			VAR _a = [DPU ampliado]
+			VAR _s = [DPU vista]
+			RETURN
+			-- 1 si la fila de 'DEFECTOS EOL' cumple los filtros del defecto (indicador, loc/nat, responsable...).
+			-- La fecha y el turno ya los aplica 'DEFECTOS EOL' por su paso EOL.
+			IF ( CALCULATE ( COUNTROWS ( 'DEFECTOS EOL' ),
+			        TREATAS (
+			        CALCULATETABLE (
+			            SUMMARIZE ( 'HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[ID_FIC_DEF], 'HISTORICO DEFECTOS'[KPI] ),
+			            REMOVEFILTERS ( Calendario_Maestro ), REMOVEFILTERS ( 'TURNOS' ), KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || _a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || _s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = _s ) ) ),
+			        'DEFECTOS EOL'[ID_FIC_DEF], 'DEFECTOS EOL'[KPI] ) ) > 0, 1 )
+		formatString: 0
+		isHidden
+		displayFolder: Coches fecha EOL
+		lineageTag: a68f58ce-8d6d-44fc-8a81-c149e63ca4b7
+
+	measure 'Desfase medio fecha EOL base' =
+			VAR _a = [DPU ampliado]
+			VAR _s = [DPU vista]
+			RETURN
+			-- dias reales (con horas) entre el paso EOL y la deteccion, media por defecto
+			CALCULATE ( AVERAGEX ( 'DEFECTOS EOL', 'DEFECTOS EOL'[DAT_DET] - 'DEFECTOS EOL'[DAT_PAS_EOL] ),
+			    TREATAS (
+			        CALCULATETABLE (
+			            SUMMARIZE ( 'HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[ID_FIC_DEF], 'HISTORICO DEFECTOS'[KPI] ),
+			            REMOVEFILTERS ( Calendario_Maestro ), REMOVEFILTERS ( 'TURNOS' ), KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || _a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || _s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = _s ) ) ),
+			        'DEFECTOS EOL'[ID_FIC_DEF], 'DEFECTOS EOL'[KPI] ) )
+		formatString: 0.0" d"
+		isHidden
+		displayFolder: Coches fecha EOL
+		lineageTag: 3eac8803-8c58-4bba-9850-fead3ed77077
+
+	measure 'Coches con defecto fecha EOL suma base' =
+			-- Para la matriz loc/nat x dia EOL: cada celda = coches distintos con ese defecto ese dia (igual que
+			-- [Coches con defecto fecha EOL]), pero los totales SUMAN las filas: cuenta parejas coche-defecto,
+			-- asi un coche con 3 tipos de defecto cuenta 3 en el total. El nº de coches distintos esta en la tarjeta.
+			VAR _cochesEOL =
+			    CALCULATETABLE ( VALUES ( 'pasos_puertas'[VIS] ), 'pasos_puertas'[ID_PGN] = 1537 )
+			VAR _a = [DPU ampliado]
+			VAR _s = [DPU vista]
+			RETURN
+			    CALCULATE ( COUNTROWS ( SUMMARIZE ( 'HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[VIS], 'HISTORICO DEFECTOS'[LOC_NAT_DET] ) ),
+			        REMOVEFILTERS ( Calendario_Maestro ),
+			        REMOVEFILTERS ( 'TURNOS' ),
+			        KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || _a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || _s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = _s ) ),
+			        TREATAS ( _cochesEOL, 'HISTORICO DEFECTOS'[VIS] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Coches fecha EOL
+		lineageTag: 35a9c0e1-e886-4373-add8-b40a57480020
+
+	measure 'DPU color treemap DET' = ```
+			
+			VAR _n = [DPU pareto vista]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        RANKX (
+			            ALLSELECTED ( MAPEO_CATEGORIA_DET[FAMILIA] ),
+			            CALCULATE ( [DPU pareto vista] ),
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 7dc98e66-59ad-46ef-bf8a-973a6fa99267
+
+	measure 'DPU color treemap ANA' = ```
+			
+			VAR _n = [DPU pareto vista]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        RANKX (
+			            ALLSELECTED ( MAPEO_CATEGORIA_ANA[FAMILIA] ),
+			            CALCULATE ( [DPU pareto vista] ),
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 04acc97c-576a-4dfd-9b87-2032a94aebf7
+
+	/// 1 si el boton CALCULO AMPLIADO esta en ON (por defecto OFF)
+	measure 'DPU ampliado' = ```
+			
+			IF ( SELECTEDVALUE ( 'CALCULO AMPLIADO'[AMPLIADO], "OFF" ) = "ON", 1, 0 )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: f2c2a07c-02c1-47bd-a6fe-fb7b27f6123c
+
+	/// 1 si la fila cuenta segun CALCULO AMPLIADO: las filas 'DPU AMP' solo con ampliado = ON. Filtro de las tablas de desglose.
+	measure 'DPU fila segun ampliado' = ```
+			
+			VAR a = [DPU ampliado]
+			RETURN
+			CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), KEEPFILTERS ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || a = 1 ) )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: acec4888-21a3-47ad-bfe1-ba68fbf3f6a9
+
+	/// Filtro de la tabla de la pagina Coches EOL: AUD/RFT pasan tal cual; en DPU aplica la vista (DPUM/DPUT) y CALCULO AMPLIADO.
+	measure 'Desglose EOL fila' = ```
+			
+			VAR s = [DPU vista]
+			VAR a = [DPU ampliado]
+			RETURN
+			CALCULATE ( COUNTROWS ( 'HISTORICO DEFECTOS' ), KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = s ) ) )
+			
+			```
+		formatString: 0
+		displayFolder: DPU\Vista
+		lineageTag: 6267c205-e16f-4ec5-a8b0-61417d77056c
+
+	column Column
+		formatString: 0
+		lineageTag: 37d3f58c-9af2-4f27-8adf-a317a85b151d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIS = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = b03ad8c57561485a9e3085e25403587b
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

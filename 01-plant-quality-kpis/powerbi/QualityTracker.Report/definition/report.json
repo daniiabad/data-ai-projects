@@ -1,0 +1,145 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY25SU11",
+      "reportVersionAtImport": {
+        "visual": "2.4.0",
+        "report": "3.0.0",
+        "page": "2.3.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "CY23SU028320179577428211.json",
+      "reportVersionAtImport": {
+        "visual": "2.4.0",
+        "report": "3.0.0",
+        "page": "2.3.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "filterConfig": {
+    "filterSortOrder": "Custom"
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "visible": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "htmlContent443BE3AD55E043BF878BED274D3A6865",
+    "ZebraBITablesBAE31B370F254F808553548EFB35BFA5",
+    "ChicletSlicer1448559807354"
+  ],
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY25SU11",
+          "path": "BaseThemes/CY25SU11.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ChatGPT_Image_7_may_2026,_11_2832591846337056.png",
+          "path": "ChatGPT_Image_7_may_2026,_11_2832591846337056.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChatGPT_Image_7_may_2026,_11_34365175248799482.png",
+          "path": "ChatGPT_Image_7_may_2026,_11_34365175248799482.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChatGPT_Image_7_may_2026,_11_36053088410741251.png",
+          "path": "ChatGPT_Image_7_may_2026,_11_36053088410741251.png",
+          "type": "Image"
+        },
+        {
+          "name": "CY23SU028320179577428211.json",
+          "path": "CY23SU028320179577428211.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "Designer_(1)6408467064108512.png",
+          "path": "Designer_(1)6408467064108512.png",
+          "type": "Image"
+        },
+        {
+          "name": "Designer_(1)9786879238574401.png",
+          "path": "Designer_(1)9786879238574401.png",
+          "type": "Image"
+        },
+        {
+          "name": "Designer8361408966590417.png",
+          "path": "Designer8361408966590417.png",
+          "type": "Image"
+        },
+        {
+          "name": "toggle_ampliado_off4182730915.svg",
+          "path": "toggle_ampliado_off4182730915.svg",
+          "type": "Image"
+        },
+        {
+          "name": "toggle_ampliado_on4182730916.svg",
+          "path": "toggle_ampliado_on4182730916.svg",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "slowDataSourceSettings": {
+    "isCrossHighlightingDisabled": false,
+    "isSlicerSelectionsButtonEnabled": false,
+    "isFilterSelectionsButtonEnabled": false,
+    "isApplyAllButtonEnabled": false
+  }
+}

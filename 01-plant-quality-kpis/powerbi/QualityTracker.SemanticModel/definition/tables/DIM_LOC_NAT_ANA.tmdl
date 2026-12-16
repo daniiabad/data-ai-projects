@@ -1,0 +1,61 @@
+table DIM_LOC_NAT_ANA
+	lineageTag: 50d0b9a3-55c7-4d16-8158-c8c9201fa3bc
+
+	column CLAVE
+		lineageTag: 9f96f8b1-a6ce-48ca-aa7f-25b15b50a05c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CLAVE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria =
+			
+			LOOKUPVALUE (
+			    MAPEO_CATEGORIA_ANA[categoria],
+			    MAPEO_CATEGORIA_ANA[CLAVE], DIM_LOC_NAT_ANA[CLAVE]
+			)
+		lineageTag: 96bc423e-c791-4a28-8c0f-64ce04a45528
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FAMILIA_COMP =
+			-- FAMILIA del MAPEO para la página Comparativa: sin hueco en blanco
+			VAR _v = LOOKUPVALUE ( MAPEO_CATEGORIA_ANA[FAMILIA], MAPEO_CATEGORIA_ANA[CLAVE], DIM_LOC_NAT_ANA[CLAVE] )
+			RETURN IF ( DIM_LOC_NAT_ANA[CLAVE] = "Sin datos" || LEFT ( DIM_LOC_NAT_ANA[CLAVE], 3 ) = "# |", "Sin analizar", IF ( ISBLANK ( _v ) || _v = "", "Sin familia", _v ) )
+		lineageTag: d75bc40c-46e6-41ee-99fe-16e3591106ac
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUBFAMILIA_COMP =
+			-- SUBFAMILIA del MAPEO para la página Comparativa: sin hueco en blanco
+			VAR _v = LOOKUPVALUE ( MAPEO_CATEGORIA_ANA[SUBFAMILIA], MAPEO_CATEGORIA_ANA[CLAVE], DIM_LOC_NAT_ANA[CLAVE] )
+			RETURN IF ( DIM_LOC_NAT_ANA[CLAVE] = "Sin datos" || LEFT ( DIM_LOC_NAT_ANA[CLAVE], 3 ) = "# |", "Sin analizar", IF ( ISBLANK ( _v ) || _v = "", "Sin subfamilia", _v ) )
+		lineageTag: ab75e02f-e2e4-4dc8-ac26-2e55b972ee94
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLAVE_COMP =
+			-- loc | nat analizada; "Sin analizar" en vez de "# | #"
+			IF ( DIM_LOC_NAT_ANA[CLAVE] = "Sin datos" || LEFT ( DIM_LOC_NAT_ANA[CLAVE], 3 ) = "# |", "Sin analizar", DIM_LOC_NAT_ANA[CLAVE] )
+		lineageTag: 65fb7fba-282e-41c3-84c0-5b97dd4f7365
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_LOC_NAT_ANA = calculated
+		mode: import
+		source =
+				
+				DISTINCT (
+				    UNION (
+				        DISTINCT ( SELECTCOLUMNS ( 'HISTORICO DEFECTOS', "CLAVE", 'HISTORICO DEFECTOS'[LOC_NAT_ANA] ) ),
+				        DISTINCT ( SELECTCOLUMNS ( 'HISTORICO_PI',       "CLAVE", 'HISTORICO_PI'[LOC_NAT_ANA] ) )
+				    )
+				)
+
+	annotation PBI_Id = 28c3683afd40469f973b34dfe3770e21
+

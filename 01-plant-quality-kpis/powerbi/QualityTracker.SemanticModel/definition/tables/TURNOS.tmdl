@@ -1,0 +1,35 @@
+table TURNOS
+	lineageTag: 92c92d61-8a7b-4947-86eb-0e6accb81b4b
+
+	column ID_CAL_TRN
+		dataType: double
+		lineageTag: cdd4fd54-e530-411d-be5d-9df98af32a82
+		summarizeBy: none
+		sourceColumn: ID_CAL_TRN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COD_EQI
+		dataType: string
+		lineageTag: 5f9ebe65-8810-46b7-99b1-57aa575e7365
+		summarizeBy: none
+		sourceColumn: COD_EQI
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TURNOS = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "TURNOS.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_CAL_TRN", type number}, {"COD_EQI", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

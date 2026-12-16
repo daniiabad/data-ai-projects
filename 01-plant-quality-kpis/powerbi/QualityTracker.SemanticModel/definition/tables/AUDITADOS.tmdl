@@ -1,0 +1,130 @@
+table AUDITADOS
+	lineageTag: b1f551fb-d962-4483-b24f-5e8d21008457
+
+	column ID_ATR_PRS
+		dataType: double
+		lineageTag: b73222b2-a5ff-4d28-ad09-caf97cc74acc
+		summarizeBy: sum
+		sourceColumn: ID_ATR_PRS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_NOF
+		dataType: double
+		lineageTag: 97652415-00ad-44c7-b0bb-c9e41a819371
+		summarizeBy: none
+		sourceColumn: ID_NOF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VIS
+		dataType: string
+		lineageTag: fc30ea0b-a0a5-4343-9efa-05aa4ca9855e
+		summarizeBy: none
+		sourceColumn: VIS
+
+		annotation SummarizationSetBy = Automatic
+
+	column N_ASPECTO
+		dataType: double
+		lineageTag: ebc96cdf-be9e-48ef-bef0-1e9b398c0646
+		summarizeBy: sum
+		sourceColumn: N_ASPECTO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column N_FUNCIONAL
+		dataType: double
+		lineageTag: e2f27506-6da0-4183-8576-3875feec74a3
+		summarizeBy: sum
+		sourceColumn: N_FUNCIONAL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column N_ESTANQUEIDAD
+		dataType: double
+		lineageTag: 54a6c2df-7a9a-4e7e-8139-85fe118360e6
+		summarizeBy: sum
+		sourceColumn: N_ESTANQUEIDAD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ID_ATR_FAM
+		dataType: double
+		lineageTag: 804a9177-4214-4a34-9112-9720abfd05b2
+		summarizeBy: sum
+		sourceColumn: ID_ATR_FAM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FECHA_TURNO
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3a1e2a1c-2437-476f-b9d9-8688dffc0bb7
+		summarizeBy: none
+		sourceColumn: FECHA_TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column TURNO
+		dataType: string
+		lineageTag: b94b0ff2-35b8-4eac-a5da-920ba874b9ff
+		summarizeBy: none
+		sourceColumn: TURNO
+
+		annotation SummarizationSetBy = Automatic
+
+	column ASPECTO_SI = IF([N_ASPECTO]=1, "Auditado", " ")
+		lineageTag: b2a917da-290f-4f92-8113-e5b414ab0126
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTANQUEIDAD_SI = IF([N_ESTANQUEIDAD]=1, "Auditado", " ")
+		lineageTag: c48c09fe-67de-4064-b110-1b8734d7d231
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FUNCIONAL_SI = IF([N_FUNCIONAL]=1, "Auditado", " ")
+		lineageTag: 6f3f3072-79d1-49c6-89a1-39258a2b0daa
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_CAL_TRN_QUA
+		dataType: double
+		lineageTag: 562571b8-79c3-4aed-965f-bcab5906c20b
+		summarizeBy: none
+		sourceColumn: ID_CAL_TRN_QUA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition AUDITADOS = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "AUDITADOS.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_ATR_PRS", type number}, {"ID_NOF", type number}, {"VIS", type text}, {"N_ASPECTO", type number}, {"N_FUNCIONAL", type number}, {"N_ESTANQUEIDAD", type number}, {"ID_ATR_FAM", type number}, {"FECHA_TURNO", type datetime}, {"TURNO", type text}, {"ID_CAL_TRN_QUA", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "QualityTracker"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ffea057e-4e86-4e28-a3f0-88ffbed58365"
+  }
+}

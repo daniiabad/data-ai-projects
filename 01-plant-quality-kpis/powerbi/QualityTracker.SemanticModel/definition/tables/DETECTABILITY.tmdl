@@ -1,0 +1,43 @@
+table DETECTABILITY
+	lineageTag: 4c3e18bc-3bd1-49a0-add2-62ff50f9d73b
+
+	column ID_DET_DEF
+		dataType: double
+		lineageTag: 86a7a4ef-5dcb-407d-b8ed-287fc204ca13
+		summarizeBy: none
+		sourceColumn: ID_DET_DEF
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COD_DETECT
+		dataType: string
+		lineageTag: 25ee689c-b2cf-4f8a-ad8e-7e7c346eda9b
+		summarizeBy: none
+		sourceColumn: COD_DETECT
+
+		annotation SummarizationSetBy = Automatic
+
+	column LIB_DETECT_ES
+		dataType: string
+		lineageTag: fb6fb558-8660-4cee-998a-7a27fe1e978d
+		summarizeBy: none
+		sourceColumn: LIB_DETECT_ES
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DETECTABILITY = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "DETECTABILITY.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ID_DET_DEF", type number}, {"COD_DETECT", type text}, {"LIB_DETECT_ES", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

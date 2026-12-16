@@ -1,0 +1,74 @@
+table NORES_GARANT_PI
+	lineageTag: 46187157-16a3-441f-98db-0b43a2533360
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: d82321e1-4ffe-492c-9a52-af06bb1f2645
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'n de post-it'
+		dataType: int64
+		formatString: 0
+		lineageTag: df7425e5-247f-47dc-969f-9fa443eaf51a
+		summarizeBy: sum
+		sourceColumn: n de post-it
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3a0c0b93-3605-4dbc-9a55-2c5fbb99a640
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LOC_ANA_PI = LOOKUPVALUE ( HISTORICO_PI[localizacion_real], HISTORICO_PI[ID_POST_IT], NORES_GARANT_PI[id] )
+		lineageTag: 8a05650a-3c77-4e50-b02f-37e9412fc07b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column NAT_ANA_PI = LOOKUPVALUE ( HISTORICO_PI[naturaleza_real], HISTORICO_PI[ID_POST_IT], NORES_GARANT_PI[id] )
+		lineageTag: 8eaa6822-df26-4aaa-b883-bc173d036741
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column url_postit_PI = LOOKUPVALUE ( HISTORICO_PI[url_postit],       HISTORICO_PI[ID_POST_IT], NORES_GARANT_PI[id] )
+		lineageTag: d94ba662-7da1-4544-9a00-5a8e77701f49
+		dataCategory: WebUrl
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Clave loc | nat analizada de su Post-it: une las garantías con DIM_LOC_NAT_ANA para que la caja de familia /
+	/// subfamilia (MAPEO_CATEGORIA_ANA) de la página POST-ITS filtre también la tabla de garantías
+	column LOC_NAT_ANA_PI = LOOKUPVALUE ( HISTORICO_PI[LOC_NAT_ANA], HISTORICO_PI[ID_POST_IT], NORES_GARANT_PI[id] )
+		isHidden
+		lineageTag: 0d51f219-cfcc-4ed3-9799-3a36449e2efc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition NORES_GARANT_PI = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "NORES_GARANT_PI.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"id", Int64.Type}, {"n de post-it", Int64.Type}, {"fecha", type datetime}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

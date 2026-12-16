@@ -1,0 +1,497 @@
+table Tabla_Medidas
+	lineageTag: 00984544-53b3-437b-ac93-9b9465d35b4f
+
+	measure COMENTARIO_SELECCIONADO = ```
+			
+			IF(
+			    ISFILTERED('DIM_LOC_NAT_ANA'[CLAVE])||
+			    ISFILTERED('DIM_LOC_NAT_DET'[CLAVE]),
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		displayFolder: Textos dinamicos
+		lineageTag: 9177ba38-d638-4c10-9bbe-32ff29e48971
+
+	measure 'Últimos 6 días - Valor RFT' =
+			
+			CALCULATE(
+			    [KPI_RFT],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[Date] >= TODAY() - 6 &&
+			        'Calendario_Maestro'[Date] <= TODAY()
+			    )
+			)
+		displayFolder: Tendencias\RFT
+		lineageTag: 670446f7-e412-4469-8399-a71eb67d08e0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Últimas 6 semanas - Valor RFT' =
+			
+			VAR _InicioSemanaActual = TODAY() - WEEKDAY(TODAY(), 2) + 1
+			VAR _LimiteSemanas = _InicioSemanaActual - 35
+			RETURN
+			CALCULATE(
+			    [KPI_RFT],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[WeekStartDate] >= _LimiteSemanas &&
+			        'Calendario_Maestro'[WeekStartDate] <= _InicioSemanaActual
+			    )
+			)
+		displayFolder: Tendencias\RFT
+		lineageTag: b821bd79-4857-42af-aa40-815c08ecf7e3
+
+	measure 'Últimos 6 meses - Valor RFT' =
+			
+			VAR _InicioMesActual = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)
+			VAR _LimiteMeses = EDATE(_InicioMesActual, -5)
+			RETURN
+			CALCULATE(
+			    [KPI_RFT],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[MonthStartDate] >= _LimiteMeses &&
+			        'Calendario_Maestro'[MonthStartDate] <= _InicioMesActual
+			    )
+			)
+		displayFolder: Tendencias\RFT
+		lineageTag: 8b1c5ca4-8b8a-4763-8819-db5c2113048b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Últimas 6 semanas - Valor DPU' =
+			
+			VAR _InicioSemanaActual = TODAY() - WEEKDAY(TODAY(), 2) + 1
+			VAR _LimiteSemanas = _InicioSemanaActual - 35
+			RETURN
+			CALCULATE(
+			    [KPI_DPU],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[WeekStartDate] >= _LimiteSemanas &&
+			        'Calendario_Maestro'[WeekStartDate] <= _InicioSemanaActual
+			    )
+			)
+		displayFolder: Tendencias\DPU
+		lineageTag: 178ed160-2ff4-4fc1-a583-96d5fa44d49b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Últimos 6 meses - Valor DPU' =
+			
+			VAR _InicioMesActual = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)
+			VAR _LimiteMeses = EDATE(_InicioMesActual, -5)
+			RETURN
+			CALCULATE(
+			    [KPI_DPU],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[MonthStartDate] >= _LimiteMeses &&
+			        'Calendario_Maestro'[MonthStartDate] <= _InicioMesActual
+			    )
+			)
+		displayFolder: Tendencias\DPU
+		lineageTag: fde0cb06-a309-41cc-b2a5-9c1ccc8c31e6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Últimos 6 días - Valor DPU' =
+			
+			CALCULATE(
+			    [KPI_DPU],
+			    KEEPFILTERS(
+			        'Calendario_Maestro'[Date] >= TODAY() - 6 &&
+			        'Calendario_Maestro'[Date] <= TODAY()
+			    )
+			)
+		displayFolder: Tendencias\DPU
+		lineageTag: ce04b009-24d9-4f3b-8039-b6d641815642
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure C-DPUA = ```
+			
+			VAR val_by_cat = 
+			    SUMMARIZE(
+			        -- Filtramos los defectos igual que Central
+			        FILTER('HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[KPI] = "AUD"), 
+			        'HISTORICO DEFECTOS'[ID_ATR_FAM],
+			        "Ratio", 
+			            DIVIDE(
+			                CALCULATE(COUNTROWS('HISTORICO DEFECTOS'), 'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUA"),
+			                CALCULATE(SUM('AUDITADOS'[N_ASPECTO]))
+			            ),
+			        "Vol", CALCULATE(COUNTROWS('pasos_puertas'), 'pasos_puertas'[ID_PGN] = 1537)
+			    )
+			RETURN 
+			    DIVIDE(
+			        SUMX(val_by_cat, [Ratio] * [Vol]), 
+			        SUMX(val_by_cat, [Vol])
+			    )
+			```
+		displayFolder: AUD\C-DPU
+		lineageTag: 752092d7-f1b0-4432-9408-86e3a39ee77c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure C-DPUE = ```
+			
+			VAR val_by_cat = 
+			    SUMMARIZE(
+			        FILTER('HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[KPI] = "AUD"), 
+			        'HISTORICO DEFECTOS'[ID_ATR_FAM],
+			        "Ratio", 
+			            DIVIDE(
+			                CALCULATE(COUNTROWS('HISTORICO DEFECTOS'), 'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUE"),
+			                CALCULATE(SUM('AUDITADOS'[N_ESTANQUEIDAD]))
+			            ),
+			        "Vol", CALCULATE(COUNTROWS('pasos_puertas'), 'pasos_puertas'[ID_PGN] = 1537)
+			    )
+			RETURN 
+			    DIVIDE(
+			        SUMX(val_by_cat, [Ratio] * [Vol]), 
+			        SUMX(val_by_cat, [Vol])
+			    )
+			```
+		displayFolder: AUD\C-DPU
+		lineageTag: 6e303927-a37c-4ea8-b708-0b4db9d8f059
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure C-DPUF = ```
+			
+			VAR val_by_cat = 
+			    SUMMARIZE(
+			        FILTER('HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[KPI] = "AUD"), 
+			        'HISTORICO DEFECTOS'[ID_ATR_FAM],
+			        "Ratio", 
+			            DIVIDE(
+			                CALCULATE(COUNTROWS('HISTORICO DEFECTOS'), 'HISTORICO DEFECTOS'[KPI_CODE] = "C-DPUF"),
+			                CALCULATE(SUM('AUDITADOS'[N_FUNCIONAL]))
+			            ),
+			        "Vol", CALCULATE(COUNTROWS('pasos_puertas'), 'pasos_puertas'[ID_PGN] = 1537)
+			    )
+			RETURN 
+			    DIVIDE(
+			        SUMX(val_by_cat, [Ratio] * [Vol]), 
+			        SUMX(val_by_cat, [Vol])
+			    )
+			```
+		displayFolder: AUD\C-DPU
+		lineageTag: 19048f67-b46c-41f5-93b3-1a609f653dcf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure COMENTARIO_SELECCIONADO_ANA = ```
+			
+			IF(
+			    ISFILTERED('LOC ANA'[LIB_LOC_ES])||
+			    ISFILTERED('NAT ANA'[LIB_NAT_ES]),
+			    1,
+			    0
+			)
+			
+			
+			```
+		formatString: 0
+		displayFolder: Textos dinamicos
+		lineageTag: ee2ea55f-9cce-4a88-94cb-18658c5b354f
+
+	measure COMENTARIO_SELECCIONADO_DET =
+			
+			IF(
+			    ISFILTERED('LOC DETEC'[LIB_LOC_ES])||
+			    ISFILTERED('NAT DETEC'[LIB_NAT_ES]),
+			    1,
+			    0
+			)
+		formatString: 0
+		displayFolder: Textos dinamicos
+		lineageTag: fcfc3a57-9c0a-461a-ad4d-e29452bd55fb
+
+	measure 'Defectos ∩ PI' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_NOF] ),
+			    CROSSFILTER ( 'HISTORICO_PI'[VIS], 'VEHICULO'[VIS], BOTH )
+			)
+		formatString: 0
+		displayFolder: Auxiliares
+		lineageTag: 71cb13dd-34f4-4cc5-a0a4-2e7eab78f814
+
+	measure 'Color treemap familia ANA' = ```
+			
+			VAR _n = COUNTA ( 'HISTORICO DEFECTOS'[CLE_QUA] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        RANKX (
+			            ALLSELECTED ( MAPEO_CATEGORIA_ANA[FAMILIA] ),
+			            CALCULATE ( COUNTA ( 'HISTORICO DEFECTOS'[CLE_QUA] ) ),
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: Auxiliares\Formato
+		lineageTag: 692aece1-1b57-49b0-a901-87b756e5d3fe
+
+	measure 'Color treemap familia DET' = ```
+			
+			VAR _n = COUNTA ( 'HISTORICO DEFECTOS'[CLE_QUA] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        RANKX (
+			            ALLSELECTED ( MAPEO_CATEGORIA_DET[FAMILIA] ),
+			            CALCULATE ( COUNTA ( 'HISTORICO DEFECTOS'[CLE_QUA] ) ),
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: Auxiliares\Formato
+		lineageTag: a9e8fcdf-d4aa-45e5-9b7c-ab5a334540a3
+
+	measure 'Color treemap familia Post-its' = ```
+			
+			VAR _n = COUNTA ( HISTORICO_PI[n_post_it] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        RANKX (
+			            ALLSELECTED ( MAPEO_CATEGORIA_ANA[FAMILIA] ),
+			            CALCULATE ( COUNTA ( HISTORICO_PI[n_post_it] ) ),
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: Auxiliares\Formato
+		lineageTag: 3153c6b7-a6a8-40eb-ab72-0b603c3d6788
+
+	measure 'Destino desglose DPU' = IF ( [KPI elegido] = "DPU", "Desglose", "" )
+		displayFolder: Textos dinamicos
+		lineageTag: f8c09a72-4797-48f8-9c6a-120adba2646e
+
+	measure 'Destino desglose RFT' = IF ( [KPI elegido] = "RFT", "Desglose", "" )
+		displayFolder: Textos dinamicos
+		lineageTag: 848b79c8-4a9d-4fb5-92e2-959e396509a6
+
+	measure 'Destino desglose AUD' = IF ( [KPI elegido] = "AUD", "Desglose", "" )
+		displayFolder: Textos dinamicos
+		lineageTag: 1af76c1e-e614-4c5c-ba50-476ef630482c
+
+	measure 'Titulo desglose DPU' =
+			-- mismas columnas de agrupacion y mismo filtro (Flag Filtro Tiempo = 1) que la tabla DESGLOSE DE DEFECTOS de DPU
+			VAR _n =
+			    COUNTROWS (
+			        FILTER (
+			            SUMMARIZE (
+			                'HISTORICO DEFECTOS',
+			                'HISTORICO DEFECTOS'[URL_TRK],
+			                'FAMILY GROUP'[Modelo_coche],
+			                VEHICULO[VIS],
+			                RESPONSBILITY[NIVEL_1],
+			                RESPONSBILITY[NIVEL_2],
+			                'HISTORICO DEFECTOS'[PUERTA],
+			                'HISTORICO DEFECTOS'[DAT_DET],
+			                'HISTORICO DEFECTOS'[DAT_PAS],
+			                'LOC DETEC'[LIB_LOC_ES],
+			                'NAT DETEC'[LIB_NAT_ES],
+			                'HISTORICO DEFECTOS'[COMMENT_DET],
+			                'LOC ANA'[LIB_LOC_ES],
+			                'NAT ANA'[LIB_NAT_ES],
+			                'HISTORICO DEFECTOS'[COMMENT_ANA]
+			            ),
+			            CALCULATE ( [Flag Filtro Tiempo] ) = 1
+			        )
+			    )
+			RETURN
+			    "DESGLOSE DE DEFECTOS · " & FORMAT ( _n + 0, "#,0", "es-ES" ) & IF ( _n = 1, " defecto", " defectos" )
+		displayFolder: Textos dinamicos
+		lineageTag: b3f11b78-4b7f-45b4-ada1-bf1ee658b23c
+
+	measure 'Desglose defectos' = DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[ID_FIC_DEF] )
+		formatString: #,0
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: d87a2069-e767-427d-8cef-ce16528bb5e9
+
+	measure 'Desglose coches con defecto' = DISTINCTCOUNT ( 'HISTORICO DEFECTOS'[VIS] )
+		formatString: #,0
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: 861e4339-622f-4acc-9104-e91d3c8a751f
+
+	measure 'Desglose indicador' =
+			VAR _kpi = [KPI elegido]
+			RETURN
+			    SWITCH ( _kpi,
+			        "RFT", FORMAT ( [KPI_RFT], "0.0", "es-ES" ) & " %",
+			        "DPU", FORMAT ( [KPI_DPU], "0.00", "es-ES" ),
+			        "AUD", FORMAT ( [KPI_AUD], "0.00", "es-ES" ),
+			        "-" )
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: 296c624f-9061-4f89-a1a8-72aa9587703f
+
+	measure 'Desglose indicador titulo' =
+			VAR _kpi = [KPI elegido]
+			RETURN IF ( ISBLANK ( _kpi ), "INDICADOR", _kpi )
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: 98f50c92-d6ba-4a33-a0a9-e5771f244ab0
+
+	measure 'Desglose titulo lista' =
+			"LISTA DE DEFECTOS  ·  " & FORMAT ( [Desglose defectos] + 0, "#,0", "es-ES" ) & " defectos en "
+			    & FORMAT ( [Desglose coches con defecto] + 0, "#,0", "es-ES" ) & " coches"
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: 8d8afb11-5d1c-41d4-9abc-a162ee0b8367
+
+	measure 'Desglose criterios' =
+			VAR _kpi = IF ( ISFILTERED ( 'HISTORICO DEFECTOS'[KPI] ) || HASONEVALUE ( 'HISTORICO DEFECTOS'[KPI] ), CONCATENATEX ( VALUES ( 'HISTORICO DEFECTOS'[KPI] ), 'HISTORICO DEFECTOS'[KPI], ", " ), "Todos" )
+			VAR _desde = MIN ( Calendario_Maestro[Date] )
+			VAR _hasta = MAX ( Calendario_Maestro[Date] )
+			VAR _prs = IF ( ISFILTERED ( PRESERIE[PRS] ), CONCATENATEX ( VALUES ( PRESERIE[PRS] ), PRESERIE[PRS], ", " ), "Todas" )
+			VAR _mod = IF ( ISFILTERED ( 'FAMILY GROUP'[Modelo_coche] ), CONCATENATEX ( VALUES ( 'FAMILY GROUP'[Modelo_coche] ), 'FAMILY GROUP'[Modelo_coche], ", " ), "Todos" )
+			VAR _otros =
+			    IF ( ISFILTERED ( 'LOC DETEC'[LIB_LOC_ES] ), "   ·   Localización det.: " & CONCATENATEX ( VALUES ( 'LOC DETEC'[LIB_LOC_ES] ), 'LOC DETEC'[LIB_LOC_ES], ", " ) )
+			        & IF ( ISFILTERED ( 'NAT DETEC'[LIB_NAT_ES] ), "   ·   Naturaleza det.: " & CONCATENATEX ( VALUES ( 'NAT DETEC'[LIB_NAT_ES] ), 'NAT DETEC'[LIB_NAT_ES], ", " ) )
+			        & IF ( ISFILTERED ( 'LOC ANA'[LIB_LOC_ES] ), "   ·   Localización ana.: " & CONCATENATEX ( VALUES ( 'LOC ANA'[LIB_LOC_ES] ), 'LOC ANA'[LIB_LOC_ES], ", " ) )
+			        & IF ( ISFILTERED ( 'NAT ANA'[LIB_NAT_ES] ), "   ·   Naturaleza ana.: " & CONCATENATEX ( VALUES ( 'NAT ANA'[LIB_NAT_ES] ), 'NAT ANA'[LIB_NAT_ES], ", " ) )
+			        & IF ( ISFILTERED ( DIM_LOC_NAT_DET[CLAVE] ), "   ·   Defecto: " & CONCATENATEX ( VALUES ( DIM_LOC_NAT_DET[CLAVE] ), DIM_LOC_NAT_DET[CLAVE], ", " ) )
+			        & IF ( ISFILTERED ( DIM_LOC_NAT_ANA[CLAVE] ), "   ·   Defecto analizado: " & CONCATENATEX ( VALUES ( DIM_LOC_NAT_ANA[CLAVE] ), DIM_LOC_NAT_ANA[CLAVE], ", " ) )
+			RETURN
+			    "Indicador: " & _kpi
+			        & "   ·   Días productivos: " & FORMAT ( _desde, "dd/MM/yyyy" )
+			        & IF ( _hasta <> _desde, " al " & FORMAT ( _hasta, "dd/MM/yyyy" ) ) & " (06:00 → 06:00)"
+			        & "   ·   Preseries: " & _prs & "   ·   Modelo: " & _mod & _otros
+		displayFolder: Textos dinamicos\Desglose
+		lineageTag: 7301300d-f5ea-40ee-9770-6b91c82c2230
+
+	measure 'Coches EOL criterios' =
+			VAR _desde = CALCULATE ( MIN ( 'pasos_puertas'[FECHA_TURNO] ), 'pasos_puertas'[ID_PGN] = 1537 )
+			VAR _hasta = CALCULATE ( MAX ( 'pasos_puertas'[FECHA_TURNO] ), 'pasos_puertas'[ID_PGN] = 1537 )
+			RETURN
+			    "Días de paso EOL: " & FORMAT ( _desde, "dd/MM/yyyy" )
+			    & IF ( _hasta <> _desde, " al " & FORMAT ( _hasta, "dd/MM/yyyy" ) ) & " (06:00 → 06:00)"
+			    & "   ·   Modelo: " & IF ( ISFILTERED ( 'FAMILY GROUP'[Modelo_coche] ), CONCATENATEX ( VALUES ( 'FAMILY GROUP'[Modelo_coche] ), 'FAMILY GROUP'[Modelo_coche], ", " ), "Todos" )
+			    & "   ·   Preseries: " & IF ( ISFILTERED ( PRESERIE[PRS] ), CONCATENATEX ( VALUES ( PRESERIE[PRS] ), PRESERIE[PRS], ", " ), "Todas" )
+			    & IF ( [KPI elegido] = "DPU", "   ·   Vista: " & [DPU vista] & "   ·   Cálculo " & IF ( [DPU ampliado] = 1, "ampliado (DPUT circunst. 3+4)", "normal" ) )
+			    & IF ( ISFILTERED ( 'FAMILY GROUP'[Motorización] ), "   ·   Motorización: " & CONCATENATEX ( VALUES ( 'FAMILY GROUP'[Motorización] ), 'FAMILY GROUP'[Motorización], ", " ) )
+			    & IF ( ISFILTERED ( 'VENTANA DE CAMBIOS'[VENTANA] ), "   ·   Ventana: " & CONCATENATEX ( VALUES ( 'VENTANA DE CAMBIOS'[VENTANA] ), 'VENTANA DE CAMBIOS'[VENTANA], ", " ) )
+			    & IF ( ISFILTERED ( TURNOS[COD_EQI] ), "   ·   Turno: " & CONCATENATEX ( VALUES ( TURNOS[COD_EQI] ), TURNOS[COD_EQI], ", " ) )
+			    & IF ( ISFILTERED ( RESPONSBILITY[NIVEL_1] ), "   ·   Responsable: " & CONCATENATEX ( VALUES ( RESPONSBILITY[NIVEL_1] ), RESPONSBILITY[NIVEL_1], ", " ) )
+			    & IF ( ISFILTERED ( SEVERITY[LIB_GRAV_ES] ), "   ·   Gravedad: " & CONCATENATEX ( VALUES ( SEVERITY[LIB_GRAV_ES] ), SEVERITY[LIB_GRAV_ES], ", " ) )
+			    & IF ( ISFILTERED ( DETECTABILITY[COD_DETECT] ), "   ·   Detectabilidad: " & CONCATENATEX ( VALUES ( DETECTABILITY[COD_DETECT] ), DETECTABILITY[COD_DETECT], ", " ) )
+			    & IF ( ISFILTERED ( 'LOC DETEC'[LIB_LOC_ES] ), "   ·   Localización det.: " & CONCATENATEX ( VALUES ( 'LOC DETEC'[LIB_LOC_ES] ), 'LOC DETEC'[LIB_LOC_ES], ", " ) )
+			    & IF ( ISFILTERED ( 'NAT DETEC'[LIB_NAT_ES] ), "   ·   Naturaleza det.: " & CONCATENATEX ( VALUES ( 'NAT DETEC'[LIB_NAT_ES] ), 'NAT DETEC'[LIB_NAT_ES], ", " ) )
+			    & IF ( ISFILTERED ( 'LOC ANA'[LIB_LOC_ES] ), "   ·   Localización ana.: " & CONCATENATEX ( VALUES ( 'LOC ANA'[LIB_LOC_ES] ), 'LOC ANA'[LIB_LOC_ES], ", " ) )
+			    & IF ( ISFILTERED ( 'NAT ANA'[LIB_NAT_ES] ), "   ·   Naturaleza ana.: " & CONCATENATEX ( VALUES ( 'NAT ANA'[LIB_NAT_ES] ), 'NAT ANA'[LIB_NAT_ES], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_DET[QAM] ), "   ·   QAM: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_DET[QAM] ), MAPEO_CATEGORIA_DET[QAM], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_DET[5FS] ), "   ·   5Fs: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_DET[5FS] ), MAPEO_CATEGORIA_DET[5FS], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_DET[GARANTIAS] ), "   ·   Garantías: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_DET[GARANTIAS] ), MAPEO_CATEGORIA_DET[GARANTIAS], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_DET[SUBFAMILIA] ), "   ·   Subfamilia: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_DET[SUBFAMILIA] ), MAPEO_CATEGORIA_DET[SUBFAMILIA], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_ANA[QAM] ), "   ·   QAM ana.: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_ANA[QAM] ), MAPEO_CATEGORIA_ANA[QAM], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_ANA[5FS] ), "   ·   5Fs ana.: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_ANA[5FS] ), MAPEO_CATEGORIA_ANA[5FS], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_ANA[GARANTIAS] ), "   ·   Garantías ana.: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_ANA[GARANTIAS] ), MAPEO_CATEGORIA_ANA[GARANTIAS], ", " ) )
+			    & IF ( ISFILTERED ( MAPEO_CATEGORIA_ANA[SUBFAMILIA] ), "   ·   Subfamilia ana.: " & CONCATENATEX ( VALUES ( MAPEO_CATEGORIA_ANA[SUBFAMILIA] ), MAPEO_CATEGORIA_ANA[SUBFAMILIA], ", " ) )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 7dea5051-6c07-4154-afa3-26a937f2355f
+
+	measure 'Coches EOL titulo tabla' =
+			"COCHES CON DEFECTO " & [Coches EOL etiqueta indicador]
+			    & " POR DÍA DE PASO EOL  ·  " & FORMAT ( [Tipos defecto fecha EOL] + 0, "#,0", "es-ES" ) & " tipos de defecto"
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 6dff1c0a-9dc7-4c05-8637-a9eb0f21c446
+
+	measure 'Coches EOL indicador activo' =
+			-- 1 AUD, 2 RFT, 3 DPU: colorea el boton del indicador elegido
+			SWITCH ( [KPI elegido], "AUD", 1, "RFT", 2, "DPU", 3, 0 )
+		formatString: 0
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 22bf0c6d-6aab-4955-9bc8-132fdee455ff
+
+	measure 'Desfase color fondo' =
+			VAR d = MAX ( 'DEFECTOS EOL'[DESFASE_DIAS] )
+			RETURN SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d <= 0, "#DFF3E4", d = 1, "#FFF1D6", "#FDE0DC" )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 83263f50-ea45-4926-b440-8a095bccd941
+
+	measure 'Desfase color texto' =
+			VAR d = MAX ( 'DEFECTOS EOL'[DESFASE_DIAS] )
+			RETURN SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d <= 0, "#1E6B34", d = 1, "#8A5A00", "#A3271A" )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 8a3cdfb0-d921-4416-986e-909dea464ee3
+
+	measure 'Detalle EOL titulo' =
+			"DETALLE COCHE A COCHE · PASO POR EOL FRENTE A DETECCIÓN DEL DEFECTO  ·  "
+			    & FORMAT ( [Coches con defecto fecha EOL] + 0, "#,0", "es-ES" ) & " coches"
+			    & IF ( HASONEVALUE ( DIM_LOC_NAT_DET[CLAVE] ), "  ·  " & VALUES ( DIM_LOC_NAT_DET[CLAVE] ) )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 22bfcd3e-7acb-4e85-84da-55a37b6d1e31
+
+	/// Indicador elegido. 'DPU' y 'DPU AMP' juntos cuentan como DPU (las filas del ampliado las activa CALCULO AMPLIADO).
+	measure 'KPI elegido' =
+			VAR _k = VALUES ( 'HISTORICO DEFECTOS'[KPI] )
+			RETURN
+			    IF ( COUNTROWS ( _k ) > 0 && COUNTROWS ( EXCEPT ( _k, { "DPU", "DPU AMP" } ) ) = 0, "DPU", SELECTEDVALUE ( 'HISTORICO DEFECTOS'[KPI] ) )
+		displayFolder: Auxiliares
+		lineageTag: 16d421ae-ef11-4b46-93dd-f69ecccdfaff
+
+	/// DPU / DPUM / DPUT, con AMPLIADO si el calculo ampliado esta activo; AUD o RFT tal cual.
+	measure 'Coches EOL etiqueta indicador' =
+			VAR _k = [KPI elegido]
+			RETURN
+			    IF ( _k = "DPU", [DPU vista] & IF ( [DPU ampliado] = 1, " AMPLIADO" ), COALESCE ( _k, "(elige indicador)" ) )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 3eb04086-7bd7-42a5-b5f4-81997763ac4b
+
+	/// Etiqueta junto a los botones de indicador: estado del calculo ampliado (solo DPU).
+	measure 'Coches EOL ampliado txt' = IF ( [KPI elegido] = "DPU", "AMPLIADO: " & IF ( [DPU ampliado] = 1, "ON", "OFF" ), " " )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 999dca82-616c-4882-846d-8696535a7eb5
+
+	/// Titulo de la tabla de desglose de la pagina Coches EOL: indicador, vista, si es calculo ampliado y n de defectos.
+	measure 'Desglose EOL titulo' =
+			VAR _k = [KPI elegido]
+			VAR _a = [DPU ampliado]
+			VAR _s = [DPU vista]
+			VAR _n =
+			    CALCULATE (
+			        -- mismas columnas que la tabla de la pagina; sin Flag Filtro Tiempo porque esa tabla no lo aplica
+			        COUNTROWS (
+			            SUMMARIZE ( 'HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[URL_TRK], 'FAMILY GROUP'[Modelo_coche], VEHICULO[VIS],
+			                RESPONSBILITY[NIVEL_1], RESPONSBILITY[NIVEL_2], 'HISTORICO DEFECTOS'[PUERTA], 'HISTORICO DEFECTOS'[DAT_DET],
+			                'HISTORICO DEFECTOS'[DAT_PAS], 'LOC DETEC'[LIB_LOC_ES], 'NAT DETEC'[LIB_NAT_ES], 'HISTORICO DEFECTOS'[COMMENT_DET],
+			                'LOC ANA'[LIB_LOC_ES], 'NAT ANA'[LIB_NAT_ES], 'HISTORICO DEFECTOS'[COMMENT_ANA] ) ),
+			        KEEPFILTERS ( ( 'HISTORICO DEFECTOS'[KPI] <> "DPU AMP" || _a = 1 ) && ( NOT 'HISTORICO DEFECTOS'[KPI] IN { "DPU", "DPU AMP" } || _s = "DPU" || 'HISTORICO DEFECTOS'[KPI_CODE] = _s ) ) )
+			RETURN
+			    "DESGLOSE DE DEFECTOS " & IF ( _k = "DPU", _s & IF ( _a = 1, " · CÁLCULO AMPLIADO", " · CÁLCULO NORMAL" ), COALESCE ( _k, "" ) )
+			        & " · " & FORMAT ( _n + 0, "#,0", "es-ES" ) & IF ( _n = 1, " defecto", " defectos" )
+		displayFolder: Textos dinamicos\Coches EOL
+		lineageTag: 536e3157-4c2f-47cf-8b75-c9f7c5ef4780
+
+	column Column
+		formatString: 0
+		lineageTag: 96cb0122-bb7b-4772-a028-f685dea9186b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tabla_Medidas = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 71d0daf3464145eb821faad0a98120a9
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

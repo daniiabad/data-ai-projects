@@ -1,0 +1,186 @@
+table 'DEFECTOS EOL'
+	lineageTag: 7f8107c0-80f0-49b7-b644-7cfd62c2ee15
+
+	column ID_FIC_DEF
+		dataType: double
+		formatString: 0
+		lineageTag: a6802548-1b7b-4b34-baa8-a17d42c55602
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ID_FIC_DEF]
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI
+		dataType: string
+		lineageTag: 03f8ea03-32f5-40ec-81b1-c61112f1ad24
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [KPI]
+
+		annotation SummarizationSetBy = Automatic
+
+	column VIS
+		dataType: string
+		lineageTag: cc67e915-e6fe-4baa-95e5-a1d269c709b3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [VIS]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_NOF
+		dataType: double
+		formatString: 0
+		lineageTag: 5c36f40d-96c1-4768-a876-4e8d7faac16c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ID_NOF]
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL_TRK
+		dataType: string
+		lineageTag: dcd34bcb-b0e7-4b4e-beec-b9e619f2753f
+		dataCategory: WebUrl
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [URL_TRK]
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAT_DET
+		dataType: string
+		lineageTag: 7be1a3bd-b4f7-461f-9bcc-fed5b03212d8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [LOC_NAT_DET]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAT_DET
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: d9ca424f-6c3c-4ffc-b22e-90538fed3349
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DAT_DET]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FECHA_DET
+		dataType: dateTime
+		formatString: dd/MM
+		lineageTag: 4a19b2e3-ed40-4fcc-aa43-2e20c243f251
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FECHA_DET]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAT_PAS_EOL
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: a735ca46-d346-4a27-87b4-cd7f20df97e3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DAT_PAS_EOL]
+
+		annotation SummarizationSetBy = Automatic
+
+	column FECHA_EOL
+		dataType: dateTime
+		formatString: dd/MM
+		lineageTag: 8d6ded64-faa8-4757-aa4a-0e3766071c5e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FECHA_EOL]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_CAL_TRN_EOL
+		dataType: double
+		formatString: 0
+		lineageTag: b45b7a0d-9806-4000-9265-ee5715c57dd8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ID_CAL_TRN_EOL]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DESFASE_DIAS = INT ( 'DEFECTOS EOL'[FECHA_DET] - 'DEFECTOS EOL'[FECHA_EOL] )
+		dataType: int64
+		formatString: 0
+		lineageTag: 9dde61bf-971d-4ef8-8999-6eaf0a79b899
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DESFASE =
+			-- dias productivos (columna de cada tabla) y horas reales entre el paso EOL y la deteccion
+			FORMAT ( 'DEFECTOS EOL'[DESFASE_DIAS], "0" ) & " d · "
+			    & FORMAT ( ROUND ( ( 'DEFECTOS EOL'[DAT_DET] - 'DEFECTOS EOL'[DAT_PAS_EOL] ) * 24, 0 ), "0" ) & " h"
+		lineageTag: 6d9b1c80-6976-4596-8a47-4d1bf8170c9d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMENT_DET
+		dataType: string
+		lineageTag: e7486545-0550-49d0-929d-243e2497e779
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [COMMENT_DET]
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMENT_ANA
+		dataType: string
+		lineageTag: c3578439-02b7-4a89-a658-f6ea045ac174
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [COMMENT_ANA]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'DEFECTOS EOL' = calculated
+		mode: import
+		source =
+				-- Cada defecto AUD/RFT/DPU con el paso por EOL de su coche.
+				-- Va relacionada con el calendario por FECHA_EOL: la lista de detalle se filtra
+				-- por el dia de paso EOL aunque el defecto se detectase otro dia.
+				VAR _eol =
+				    GROUPBY (
+				        SELECTCOLUMNS (
+				            FILTER ( pasos_puertas, pasos_puertas[ID_PGN] = 1537 ),
+				            "VIS", pasos_puertas[VIS] & "",
+				            "_P", pasos_puertas[DAT_PAS],
+				            "_F", pasos_puertas[FECHA_TURNO],
+				            "_T", pasos_puertas[ID_CAL_TRN_QUA]
+				        ),
+				        [VIS],
+				        "DAT_PAS_EOL", MINX ( CURRENTGROUP (), [_P] ),
+				        "FECHA_EOL", MINX ( CURRENTGROUP (), [_F] ),
+				        "ID_CAL_TRN_EOL", MINX ( CURRENTGROUP (), [_T] )
+				    )
+				VAR _def =
+				    DISTINCT (
+				        SELECTCOLUMNS (
+				            FILTER ( 'HISTORICO DEFECTOS', 'HISTORICO DEFECTOS'[KPI] IN { "AUD", "RFT", "DPU", "DPU AMP" } ),
+				            "VIS", 'HISTORICO DEFECTOS'[VIS] & "",
+				            "ID_FIC_DEF", 'HISTORICO DEFECTOS'[ID_FIC_DEF],
+				            "KPI", 'HISTORICO DEFECTOS'[KPI],
+				            "ID_NOF", 'HISTORICO DEFECTOS'[ID_NOF],
+				            "URL_TRK", 'HISTORICO DEFECTOS'[URL_TRK],
+				            "LOC_NAT_DET", 'HISTORICO DEFECTOS'[LOC_NAT_DET],
+				            "DAT_DET", 'HISTORICO DEFECTOS'[DAT_DET],
+				            "FECHA_DET", 'HISTORICO DEFECTOS'[FECHA_IMPUTACION],
+				            "COMMENT_DET", 'HISTORICO DEFECTOS'[COMMENT_DET],
+				            "COMMENT_ANA", 'HISTORICO DEFECTOS'[COMMENT_ANA]
+				        )
+				    )
+				RETURN
+				    NATURALINNERJOIN ( _def, _eol )
+
+	annotation PBI_Id = 2af0f279a53a460eba4c452676c6a61f
+

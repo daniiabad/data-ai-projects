@@ -1,0 +1,31 @@
+table 'COMP DPU'
+	lineageTag: 9264e768-9ea3-45ba-8bcf-840fc4f04c97
+
+	column COMPONENTE
+		dataType: string
+		lineageTag: 65482587-2bc3-455b-9519-be9ca82653c8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [COMPONENTE]
+		sortByColumn: ORDEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN
+		dataType: int64
+		formatString: 0
+		lineageTag: 92953c8b-e57f-4f5e-9d89-91224e3140b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ORDEN]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'COMP DPU' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "COMPONENTE", STRING, "ORDEN", INTEGER,
+				    { { "TOTAL", 1 }, { "DPUM", 2 }, { "DPUT", 3 }, { "DPUR", 4 } }
+				)
+

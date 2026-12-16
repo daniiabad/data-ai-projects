@@ -1,0 +1,49 @@
+table DSM
+	lineageTag: 08b4ca71-4cb3-481d-aa49-e23b965dd4ec
+
+	column DSM
+		lineageTag: 1da978e4-6bb5-4435-8964-c7ee2c23b790
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'DSM Order'
+
+		relatedColumnDetails
+			groupByColumn: 'DSM Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DSM Fields'
+		isHidden
+		lineageTag: 06e1473e-4bb8-46f8-ac6e-b159ba78de4a
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'DSM Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DSM Order'
+		isHidden
+		formatString: 0
+		lineageTag: 330e6bc9-f545-4f05-bb83-4e19d6f8fd3f
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DSM = calculated
+		mode: import
+		source =
+				{
+				    ("DIARIO", NAMEOF(Calendario_Maestro[Date]), 0),
+				    ("SEMANAL", NAMEOF('Calendario_Maestro'[Semana]), 1),
+				    ("MENSUAL", NAMEOF('Calendario_Maestro'[Mes]), 2)
+				}
+
+	annotation PBI_Id = 833054f6ef1144d5a84f5d4a55becc72
+

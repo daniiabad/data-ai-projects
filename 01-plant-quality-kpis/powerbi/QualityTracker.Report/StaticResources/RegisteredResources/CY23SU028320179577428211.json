@@ -1,0 +1,26 @@
+{
+  "name": "CY23SU02",
+  "dataColors": [
+    "#118DFF",
+    "#12239E",
+    "#3561A1",
+    "#1946DA",
+    "#88B7B2",
+    "#4B828B",
+    "#1890AB",
+    "#103342"
+  ],
+  "foreground": "#131312",
+  "background": "#FFFFFF",
+  "foregroundNeutralSecondary": "#6C6966",
+  "backgroundLight": "#E5E0DA",
+  "foregroundNeutralTertiary": "#ABA7A2",
+  "backgroundNeutral": "#C6C2BE",
+  "tableAccent": "#118DFF",
+  "maximum": "#1616E5",
+  "center": "#198EAB",
+  "minimum": "#2B26A0",
+  "bad": "#095184",
+  "neutral": "#1616D3",
+  "good": "#263FF4"
+}
