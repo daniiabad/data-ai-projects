@@ -11,9 +11,9 @@ Everything here runs locally (Python standard library + SQLite) or on Databricks
 
 | Act | Problem | What was done | In this repo |
 |---|---|---|---|
-| **1. Run the workshop** | A campaign workshop needed appointments, repairs, parts, stock, invoicing and warranty in one app, fast. | App over a spreadsheet backend: appointment → repair → invoice flow, stock decreased by repairs, partial invoicing, weekly closing report. 13 versions in three months. | (the app itself is not published) |
+| **1. Run the workshop** | A campaign workshop needed appointments, repairs, parts, stock, invoicing and warranty in one app, fast. | **Power Apps** canvas app over a spreadsheet backend: appointment → repair → invoice flow, stock decreased by repairs, partial invoicing, weekly closing report. 13 versions in three months. | (the app itself is not published) |
 | **2. Fix the data** | Duplicated repairs, durations that made no sense, stock going negative, ids that broke links. | Every incident traced to its root cause and fixed at the source, then turned into a rule the database enforces. | `src/legacy/make_legacy_export.py`, `src/operational/ddl.sql`, `tests/test_operational.py` |
-| **3. Migrate** | The workbook was about to cross the 2,000 rows the app could read. Some tables already had. | Relational model with keys, checks, soft delete and an audit trail. Clean-up and migration, a trial load, then an **atomic delta sync** at cutover, validated against the source down to the cent. | `src/operational/ddl.sql`, `src/migration/migrate.py`, `src/analytics/capacity.py` |
+| **3. Migrate** | The workbook was about to cross the 2,000 rows the app could read (the Power Apps delegation limit). Some tables already had. | Relational model in **Microsoft Dataverse** with keys, checks, soft delete and an audit trail. Clean-up and migration, a trial load, then an **atomic delta sync** at cutover, validated against the source down to the cent. Here SQLite plays Dataverse's role. | `src/operational/ddl.sql`, `src/migration/migrate.py`, `src/analytics/capacity.py` |
 | **4. Analyse without touching the app** | Managers wanted KPIs, trends and natural-language questions. | Decision: the operational database stays the system of record; analytics get a one-way, read-only replica on Databricks (medallion pipeline, metric view, dashboard, Genie). | `src/pipeline/`, `src/metrics/`, `genie/`, `dashboards/` |
 
 ## Architecture
@@ -116,6 +116,7 @@ The analytics replica runs at scale on purpose. It covers two years at about 70 
 - **One-command deployment** to Databricks Free Edition (serverless pipeline and job). The Genie space is created by a script from the versioned `genie/` files.
 
 ## Tech stack
+- Power Platform (real project): Power Apps canvas app and Microsoft Dataverse as the operational database; reproduced here with SQLite.
 - Databricks:
   - Unity Catalog (schemas, volumes, metric views);
   - Lakeflow Spark Declarative Pipelines (Python + SQL);
