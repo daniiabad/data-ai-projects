@@ -163,7 +163,7 @@ Tested end to end on Databricks Free Edition: bundle deployed, job run (130 prod
   - **AUD**: customer-audit defects per audited car.
 - **Pages kept:** menu, DPU, RFT, KPI summary, defect follow-up with breakpoints (post-its), defect and comment search, plus four tooltip pages.
 - **What the report does:** daily, weekly and monthly views with "last 6 days / weeks / months" charts; a Pareto of defects by location × nature; change windows (engineering changes) that split vehicles into before and after; post-it cards and alerts linked to recurring defects; repair-time filter; drill to the defect sheet.
-- **Data:** every Power Query source reads `DataFolder & "<table>.csv"`. `powerbi/generate_data.py` writes those CSVs (standard library only, seeded): about 18k vehicles, 36k gate passes, 15k defects and 260 post-its over 120 working days that end yesterday, because the calendar and the "yesterday" button are relative to today.
+- **Data:** every Power Query source reads `DataFolder & "<table>.csv"`. `powerbi/generate_data.py` writes those CSVs (standard library only, seeded): about 28k vehicles, 57k gate passes, 25k defects and 520 post-its over the last 120 days (working days only), ending yesterday, because the calendar and the "yesterday" button are relative to today.
 
 | | |
 |---|---|

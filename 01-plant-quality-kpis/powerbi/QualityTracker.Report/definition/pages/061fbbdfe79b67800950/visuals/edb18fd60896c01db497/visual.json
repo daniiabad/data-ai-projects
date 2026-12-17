@@ -23,13 +23,13 @@
                       "Entity": "Calendario_Maestro"
                     }
                   },
-                  "Property": "Semana"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Calendario_Maestro.Semana",
-              "nativeQueryRef": "SEMANAL",
+              "queryRef": "Calendario_Maestro.Date",
+              "nativeQueryRef": "DIARIO",
               "active": true,
-              "displayName": "SEMANAL"
+              "displayName": "DIARIO"
             }
           ],
           "fieldParameters": [

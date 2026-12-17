@@ -68,7 +68,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'''Calendario_Maestro''[Semana]'"
+                                "Value": "'''Calendario_Maestro''[Date]'"
                               }
                             }
                           ]
@@ -96,7 +96,7 @@
                                 "0": [
                                   {
                                     "Literal": {
-                                      "Value": "'''Calendario_Maestro''[Semana]'"
+                                      "Value": "'''Calendario_Maestro''[Date]'"
                                     }
                                   }
                                 ]
@@ -120,7 +120,7 @@
                         },
                         "valueMap": [
                           {
-                            "0": "SEMANAL"
+                            "0": "DIARIO"
                           }
                         ]
                       }

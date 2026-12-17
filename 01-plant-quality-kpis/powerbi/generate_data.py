@@ -20,7 +20,7 @@ SHIFTS = [("MAÑANA", 6), ("TARDE", 14), ("NOCHE", 22)]   # the production day s
 FAMILIES = [  # id, label (model + powertrain words drive the DAX classification), weight
     (101, "Alpha TH 1.2", 18), (102, "Alpha MHEV", 14), (103, "eAlpha elec", 10),
     (104, "R20 TH", 12), (105, "eR20 elec", 8), (106, "Orion MHEV", 12),
-    (107, "NVX K10 elec", 10), (108, "NVX K05 elec", 8), (109, "PLAT Q1H", 8),
+    (107, "NVX K10 elec", 45), (108, "NVX K05 elec", 8), (109, "PLAT Q1H", 8),
 ]
 LOCS = ["CAPÓ", "PUERTA DEL. IZQ.", "PUERTA DEL. DER.", "PUERTA TRAS. IZQ.", "PUERTA TRAS. DER.",
         "PORTÓN", "PARAGOLPES DEL.", "PARAGOLPES TRAS.", "TECHO", "ALETA DEL. IZQ.", "ALETA TRAS. DER.",
@@ -60,7 +60,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=120)
     ap.add_argument("--end", type=dt.date.fromisoformat, default=dt.date.today() - dt.timedelta(days=1))
-    ap.add_argument("--per-shift", type=int, default=70, help="vehicles per shift")
+    ap.add_argument("--per-shift", type=int, default=110, help="vehicles per shift")
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     rnd = random.Random(a.seed)
@@ -100,7 +100,7 @@ def main():
     for sid, team, d, shift, hour in shifts:
         for _ in range(rnd.randint(a.per_shift - 10, a.per_shift + 10)):
             nof += 1
-            vis = f"SV{nof:07d}"
+            vis = f"V{nof:07d}"
             fam = rnd.choices(fam_ids, fam_w)[0]
             prs = 41 if rnd.random() < 0.03 else 40
             k = days.index(d)
@@ -116,8 +116,7 @@ def main():
                 t_eol = dt.datetime.combine(a.end, dt.time(21, 30))
             t_fin = t_eol + dt.timedelta(minutes=rnd.randint(25, 90))
             for gate, t in ((GATE_EOL, t_eol), (GATE_FIN, t_fin)):
-                shift_day = (t - dt.timedelta(hours=6)).date()
-                passes.append([vis, gate, prs, t, 1, shift_day, fam, shift, sid, nof])
+                passes.append([vis, gate, prs, t, 1, d, fam, shift, sid, nof])   # both passes count for the shift's day
             if rnd.random() < 0.02:                                   # sampled for the customer audit
                 audits.append([prs, nof, vis, int(rnd.random() < .6), int(rnd.random() < .5),
                                int(rnd.random() < .25), fam, dt.datetime.combine(d, dt.time()), shift, sid])
@@ -132,8 +131,9 @@ def main():
 
     # ---- defects ----------------------------------------------------------
     # A few loc|nat pairs dominate (Pareto); a weekly "problem" pair rises and is fixed.
-    pairs = [(l, n) for l in range(len(LOCS)) for n in range(len(NATS))]
-    pair_w = [rnd.paretovariate(1.3) for _ in pairs]
+    # each location gets the 4 natures that plausibly happen there, so the Pareto has real leaders
+    pairs = [(l, n) for l in range(len(LOCS)) for n in rnd.sample(range(len(NATS)), 4)]
+    pair_w = [rnd.paretovariate(0.9) for _ in pairs]
     by_vis = {p[0]: p for p in passes if p[1] == GATE_EOL}
     fin_by_vis = {p[0]: p for p in passes if p[1] == GATE_FIN}
     audited = {x[2]: x for x in audits}
@@ -198,11 +198,11 @@ def main():
     # ---- post-its (shop-floor problem cards) -------------------------------
     pis, alerts, nores, boards = [], [], [], []
     top_pairs = sorted(pairs, key=lambda p: -pair_w[pairs.index(p)])[:25]
-    for i in range(1, len(days) * 3 + 1):
+    for i in range(1, len(days) * 6 + 1):
         d = rnd.choice(days)
         l, n = rnd.choice(top_pairs)
         vis = rnd.choice(vehicles)[1]
-        state = rnd.choices(PI_STATES, [3, 2, 2, 2, 1, 1, 5])[0]
+        state = rnd.choices(PI_STATES, [5, 3, 3, 2, 1, 1, 4])[0]
         hora = dt.datetime(1899, 12, 30, rnd.randint(0, 23), rnd.randint(0, 59))
         n_alerts = rnd.choice([0, 0, 0, 1, 2, 3])
         pis.append([1000 + i, vis, rnd.choice(["Montaje", "Pintura", "Proveedor"]), rnd.choice(["Sí", "No"]),
@@ -216,11 +216,14 @@ def main():
                     rnd.choice(["RFS-1", "RFS-2", ""]), d.isoformat() if state == "Cerrado" else "",
                     "", rnd.choice(["Ajuste de gama", "Formación de operarios", "-"]), d.isoformat()])
         for k in range(n_alerts):
-            alerts.append([1000 + i, iso(dt.datetime.combine(d + dt.timedelta(days=k + 1), dt.time())), i])
+            ad = d + dt.timedelta(days=k + 1)
+            if ad.weekday() > 4:                                       # alerts land on working days
+                ad += dt.timedelta(days=7 - ad.weekday())
+            alerts.append([1000 + i, iso(dt.datetime.combine(ad, dt.time())), i])
         if rnd.random() < .15:
             nores.append([i, 1000 + i, iso(dt.datetime.combine(d, dt.time()))])
         boards.append([str(1000 + i), rnd.choice(["5Fs línea", "5Fs control"]),
-                       iso(dt.datetime.combine(d + dt.timedelta(days=5), dt.time())) if state == "Cerrado" else ""])
+                       iso(dt.datetime.combine(d + dt.timedelta(days=7), dt.time())) if state == "Cerrado" else ""])
     write("HISTORICO_PI", ["n_post_it", "VIS", "imputacion", "tomado_en_cta", "emisor", "nore_hora", "ID_POST_IT",
                            "recurrencia", "fecha_deteccion", "hora_deteccion", "deteccion", "turno_emisor", "tipo_post_it",
                            "localizacion_detectado", "naturaleza_detectado", "localizacion_real", "naturaleza_real",
