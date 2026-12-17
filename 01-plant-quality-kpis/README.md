@@ -4,6 +4,9 @@ Quality KPIs for a car assembly plant, followed through a whole project: an inhe
 
 Everything here runs on Databricks Free Edition with **synthetic data** for the fictitious company *Acme Motors, Plant A*. The replica rebuilds each technical problem of the original project with invented data, names and figures.
 
+> [!IMPORTANT]
+> **Everything in this project is anonymised.** No real company, plant, product, person, internal system, link or figure appears here. All data is synthetic and produced by the generators in this repo; names, model codes and numbers are invented. Where something comes from real work (the Power BI report), only the design and the logic are kept.
+
 ## The project in five acts
 
 | Act | Problem | What was done | In this repo |
@@ -154,6 +157,10 @@ Charts computed with `tools/local_preview.py` from the synthetic data. It applie
 Tested end to end on Databricks Free Edition: bundle deployed, job run (130 production days landed, KPI checks passing), metric view queried, every example SQL executed, and the dashboard published with every widget rendering.
 
 ## Power BI report — Quality Tracker
+
+> [!NOTE]
+> **Anonymised report.** The layout, model and DAX come from the real report. Brand, plant, model codes, people, links, logos and data sources were removed or replaced, and every value on screen comes from `generate_data.py`.
+
 [`powerbi/`](powerbi/) holds a real plant quality report, published as a **Power BI project (PBIP)** so it can be read and diffed as text: report pages in PBIR JSON, semantic model in **TMDL**. It is a subset of the original report, with every name, code, link and person removed and the data sources replaced by synthetic CSV files.
 
 - **Semantic model:** 48 tables, 45 relationships, 212 DAX measures, 20 calculated tables (calendar, field parameters, comparison axes, Pareto views).

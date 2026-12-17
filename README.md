@@ -1,6 +1,6 @@
 # Data portfolio
 
-Hands-on data and AI projects built around manufacturing and after-sales service. Each folder is self-contained, and every dataset is synthetic.
+Hands-on data and AI projects built around manufacturing and after-sales service. Each folder is self-contained. Every dataset is synthetic and every project is anonymised: no real company, person, internal system or figure appears.
 
 | Project | Stack | What it shows |
 |---|---|---|
