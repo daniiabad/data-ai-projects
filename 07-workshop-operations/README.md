@@ -4,6 +4,9 @@ The data side of a vehicle workshop app, followed for three months: a workshop a
 
 Everything here runs locally (Python standard library + SQLite) or on Databricks Free Edition, with **synthetic data** for the fictitious company *Acme Motors, Plant A*. The replica rebuilds each technical problem of the original project; data, names and figures are invented.
 
+> [!IMPORTANT]
+> **Everything in this project is anonymised.** No real company, workshop, customer, vehicle, person, internal system, link or figure appears here. All data is synthetic and produced by the generators in this repo; names, codes, prices and numbers are invented. The workshop app from the real project is not published: only the data problems it raised and how they were solved are rebuilt here.
+
 ## The project in four acts
 
 | Act | Problem | What was done | In this repo |
