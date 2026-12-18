@@ -5,13 +5,13 @@ The data side of a vehicle workshop app, followed for three months: a workshop a
 Everything here runs locally (Python standard library + SQLite) or on Databricks Free Edition, with **synthetic data** for the fictitious company *Acme Motors, Plant A*. The replica rebuilds each technical problem of the original project; data, names and figures are invented.
 
 > [!IMPORTANT]
-> **Everything in this project is anonymised.** No real company, workshop, customer, vehicle, person, internal system, link or figure appears here. All data is synthetic and produced by the generators in this repo; names, codes, prices and numbers are invented. The workshop app from the real project is not published: only the data problems it raised and how they were solved are rebuilt here.
+> **Everything in this project is anonymised.** No real company, workshop, customer, vehicle, person, internal system, link or figure appears here. All data is synthetic and produced by the generators in this repo; names, codes, prices and numbers are invented. The workshop app from the real project is not published. Its screenshots below have every real value (customers, vehicles, part references, campaign codes, counts) covered with grey bars; the rest of the repo rebuilds the data problems it raised with synthetic data.
 
 ## The project in four acts
 
 | Act | Problem | What was done | In this repo |
 |---|---|---|---|
-| **1. Run the workshop** | A campaign workshop needed appointments, repairs, parts, stock, invoicing and warranty in one app, fast. | **Power Apps** canvas app over a spreadsheet backend: appointment → repair → invoice flow, stock decreased by repairs, partial invoicing, weekly closing report. 13 versions in three months. | (the app itself is not published) |
+| **1. Run the workshop** | A campaign workshop needed appointments, repairs, parts, stock, invoicing and warranty in one app, fast. | **Power Apps** canvas app over a spreadsheet backend: appointment → repair → invoice flow, stock decreased by repairs, partial invoicing, weekly closing report. 13 versions in three months. | [app screenshots](#power-apps-app-real-project-data-masked) (data masked; the app itself is not published) |
 | **2. Fix the data** | Duplicated repairs, durations that made no sense, stock going negative, ids that broke links. | Every incident traced to its root cause and fixed at the source, then turned into a rule the database enforces. | `src/legacy/make_legacy_export.py`, `src/operational/ddl.sql`, `tests/test_operational.py` |
 | **3. Migrate** | The workbook was about to cross the 2,000 rows the app could read (the Power Apps delegation limit). Some tables already had. | Relational model in **Microsoft Dataverse** with keys, checks, soft delete and an audit trail. Clean-up and migration, a trial load, then an **atomic delta sync** at cutover, validated against the source down to the cent. Here SQLite plays Dataverse's role. | `src/operational/ddl.sql`, `src/migration/migrate.py`, `src/analytics/capacity.py` |
 | **4. Analyse without touching the app** | Managers wanted KPIs, trends and natural-language questions. | Decision: the operational database stays the system of record; analytics get a one-way, read-only replica on Databricks (medallion pipeline, metric view, dashboard, Genie). | `src/pipeline/`, `src/metrics/`, `genie/`, `dashboards/` |
@@ -129,7 +129,31 @@ The analytics replica runs at scale on purpose. It covers two years at about 70 
 - Python 3 (standard library), matplotlib for the capacity chart and Pillow for the diagram.
 
 ## Screenshots
-All screenshots come from the deployed replica on Databricks Free Edition (synthetic data only).
+
+### Power Apps app (real project, data masked)
+The canvas app running on Dataverse. Layout and flow are real; every value that could identify a customer, vehicle, part or figure is covered with a grey bar.
+
+**Home** – today's KPIs and the six areas of the workshop
+![Home](images/pa-home.png)
+
+**Appointments** – searchable list with status filters and the appointment form
+![Appointments](images/pa-citas.png)
+
+**Mechanic panel** – today / overdue / in-progress queues and repair progress per vehicle
+![Mechanic panel](images/pa-mecanico.png)
+
+**Invoicing** – closed repairs waiting for an invoice number, by days pending
+![Invoicing](images/pa-facturacion.png)
+
+**Stock** – parts with minimum-level bars, orders, receptions and warranty returns
+![Stock](images/pa-stock.png)
+
+**Campaigns** and **Customers** – catalogue screens with brand and segment filters
+![Campaigns](images/pa-campanas.png)
+![Customers](images/pa-clientes.png)
+
+### Analytics replica on Databricks (synthetic data)
+All screenshots in this part come from the deployed replica on Databricks Free Edition.
 
 **Workshop week** – KPIs, booking-to-invoice flow, weekly status and arrival heatmap
 ![Workshop week](images/01_workshop_week.png)
